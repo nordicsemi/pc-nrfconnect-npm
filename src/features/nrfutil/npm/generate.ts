@@ -9,11 +9,14 @@ import {
     type Progress,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/nrfutil';
 
+import { type NpmModel } from '../../pmicControl/npm/types';
+
 export default async (
     inputFile: string,
     resultsFolder: string,
     vUpperCutOff: number,
     vLowerCutOff: number,
+    deviceType: NpmModel,
     onProgress?: (progress: Progress) => void,
     controller?: AbortController,
 ) => {
@@ -27,6 +30,8 @@ export default async (
         vUpperCutOff.toString(),
         '--v-cutoff-low',
         vLowerCutOff.toString(),
+        '--fit-mode',
+        deviceType === 'npm1012' ? 'battery-fit-v1' : 'legacy',
     ];
 
     await box.spawnNrfutilSubcommand(
