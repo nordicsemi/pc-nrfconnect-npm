@@ -62,6 +62,16 @@ export class ChargerSet extends ChargerModuleSetBase {
                 ),
             );
         }
+        if (charger.enableChgEnPinControl !== undefined) {
+            promises.push(
+                this.enableChgEnPinControl(charger.enableChgEnPinControl),
+            );
+        }
+        if (charger.enableChgEnPinPullDown !== undefined) {
+            promises.push(
+                this.enableChgEnPinPullDown(charger.enableChgEnPinPullDown),
+            );
+        }
         if (charger.enableNtcMonitoring !== undefined) {
             promises.push(
                 this.enableNtcMonitoring(charger.enableNtcMonitoring),
