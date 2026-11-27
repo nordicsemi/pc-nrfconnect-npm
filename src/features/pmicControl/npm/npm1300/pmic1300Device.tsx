@@ -10,6 +10,7 @@ import {
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import { type RootState } from '../../../../appReducer';
+import { type PmicControlState } from '../../pmicControlSlice';
 import BaseNpmDevice from '../basePmicDevice';
 import {
     isModuleDataPair,
@@ -48,6 +49,7 @@ export default class Npm1300 extends BaseNpmDevice {
     constructor(
         shellParser: ShellParser | undefined,
         dialogHandler: ((dialog: PmicDialog) => void) | null,
+        fetchCurrentState: () => PmicControlState,
         peripherals?: Partial<NpmPeripherals>,
         hardwareVersion?: string,
         pmicVersion?: number,
@@ -95,6 +97,7 @@ export default class Npm1300 extends BaseNpmDevice {
                 charger: true,
                 sensor: true,
             },
+            fetchCurrentState,
             hardwareVersion,
             pmicVersion,
         );
