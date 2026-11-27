@@ -145,7 +145,7 @@ export class ChargerSet extends ChargerModuleSetBase {
                 this.enabled(false)
                     .then(() => {
                         this.sendCommand(
-                            `npmx charger trickle_voltage set ${Number(value) * 1000}`,
+                            `npmx charger trickle_voltage set ${value * 1000}`,
                             () => resolve(),
                             () => {
                                 this.get.vTrickleFast();
