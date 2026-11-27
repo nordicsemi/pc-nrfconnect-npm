@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type LdoSetExtraArgs } from '../../types';
 import { PMIC_1012_LDOS, setupMocksBase } from '../tests/helpers';
 
 // UI should get update events immediately and not wait for feedback from shell responses when offline as there is no shell
@@ -15,25 +14,15 @@ describe('PMIC 1012 - Setters Offline tests', () => {
         jest.clearAllMocks();
     });
 
-    const extraArgs: LdoSetExtraArgs = {
-        currState: {
-            mode: 'LDO',
-            onOffControl: 'Software',
-            vOutSel: 'Software',
-        },
-    };
-
     test.each(PMIC_1012_LDOS)('Set ldoVoltage index: %p', async index => {
-        const res = pmic.ldoModule[index].set.voltage?.(1.2, extraArgs);
+        await pmic.ldoModule[index].set.voltage?.(1.2);
 
         // Disabled for Load Switch 2
         if (index === 1) {
-            await expect(res).rejects.toBeUndefined();
             expect(mockOnLdoUpdate).toBeCalledTimes(0);
             return;
         }
 
-        await res;
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).nthCalledWith(1, {
             data: {
@@ -47,14 +36,14 @@ describe('PMIC 1012 - Setters Offline tests', () => {
     });
 
     test.each(PMIC_1012_LDOS)('Set ldoEnabled index: %p', async index => {
-        await pmic.ldoModule[index].set.enabled(false, extraArgs);
+        await pmic.ldoModule[index].set.enabled(false);
 
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).toBeCalledWith({
             data: {
                 enabled: false,
                 onOffControl: 'Software',
-                vOutSel: 'Software',
+                ...(index === 0 ? { vOutSel: 'Software' } : {}),
             },
             index,
         });
@@ -132,16 +121,14 @@ describe('PMIC 1012 - Setters Offline tests', () => {
     });
 
     test.each(PMIC_1012_LDOS)('Set ldoVOutSel index: %p', async index => {
-        const res = pmic.ldoModule[index].set.vOutSel?.('Software', extraArgs);
+        await pmic.ldoModule[index].set.vOutSel?.('Software');
 
         // Disabled for Load Switch 2
         if (index === 1) {
-            await expect(res).rejects.toBeUndefined();
             expect(mockOnLdoUpdate).toBeCalledTimes(0);
             return;
         }
 
-        await res;
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).toBeCalledWith({
             data: { onOffControl: 'Software', vOutSel: 'Software' },
