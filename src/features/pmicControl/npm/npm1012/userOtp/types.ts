@@ -44,14 +44,14 @@ export const configChargerIChgValuesAll = getRange([
 ]);
 
 export const configChargerITermLvlKV = [
-    ['12.5%', '12.5 %'],
-    ['100%', '100 %'],
-    ['50%', '50 %'],
-    ['25%', '25 %'],
-    ['6.25%', '6.25 %'],
-    ['3.125%', '3.125 %'],
-    ['1.56%', '1.56 %'],
-    ['0.78%', '0.78 %'],
+    ['12.5%', '12.5%'],
+    ['100%', '100%'],
+    ['50%', '50%'],
+    ['25%', '25%'],
+    ['6.25%', '6.25%'],
+    ['3.125%', '3.125%'],
+    ['1.56%', '1.56%'],
+    ['0.78%', '0.78%'],
 ] as const;
 const configChargerITermLvlKeys = configChargerITermLvlKV.map(kv => kv[0]);
 export type ConfigChargerITermLvl = (typeof configChargerITermLvlKeys)[number];
