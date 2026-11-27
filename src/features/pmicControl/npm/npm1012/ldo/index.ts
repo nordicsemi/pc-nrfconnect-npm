@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import { type Range } from '@nordicsemiconductor/pc-nrfconnect-shared';
+
 import {
     type Ldo,
     type LdoExport,
@@ -68,7 +70,7 @@ export const toLdoExport = (ldo: Ldo): LdoExport => ({
     weakPullDown: ldo.weakPullDown,
 });
 
-const voltageRange = {
+const voltageRange: Range = {
     min: 1,
     max: 3.3,
     decimals: 2,
