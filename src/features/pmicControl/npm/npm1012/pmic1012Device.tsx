@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
-
 import { type RootState } from '../../../../appReducer';
 import BaseNpmDevice from '../basePmicDevice';
 import {
@@ -20,8 +18,8 @@ import {
     type ErrorLogs,
     type FuelGauge,
     type LoggingEvent,
+    type ModuleParams,
     type OnBoardLoad,
-    type PmicDialog,
 } from '../types';
 import { BatteryProfiler } from './batteryProfiler';
 import BuckModule, { toBuckExport } from './buck';
@@ -42,8 +40,9 @@ export const npm1012FWVersion = '0.4.3+0';
 
 export default class Npm1012 extends BaseNpmDevice {
     constructor(
-        shellParser: ShellParser | undefined,
-        dialogHandler: ((pmicDialog: PmicDialog) => void) | null,
+        shellParser: ModuleParams['shellParser'],
+        dialogHandler: ModuleParams['dialogHandler'],
+        fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) {
         super(
             'npm1012',
@@ -75,6 +74,7 @@ export default class Npm1012 extends BaseNpmDevice {
                 charger: true,
                 sensor: true,
             },
+            fetchCurrentState,
         );
 
         if (shellParser) {
