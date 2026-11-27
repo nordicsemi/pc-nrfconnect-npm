@@ -10,6 +10,7 @@ import {
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import { type RootState } from '../../../appReducer';
+import { type PmicControlState } from '../pmicControlSlice';
 import {
     MAX_TIMESTAMP,
     noop,
@@ -336,6 +337,7 @@ export default abstract class BaseNpmDevice {
             dialogHandler: this.dialogHandler,
             npmDevice: this,
             pmicRevision: this.pmicRevision,
+            fetchCurrentState: this.fetchCurrentState.bind(this),
         };
         if (this.peripherals.ChargerModule) {
             this.chargerModule = new this.peripherals.ChargerModule({
@@ -487,6 +489,7 @@ export default abstract class BaseNpmDevice {
         protected readonly peripherals: NpmPeripherals,
         readonly batteryConnectedVoltageThreshold: number,
         private readonly _supportedErrorLogs: SupportedErrorLogs,
+        protected fetchCurrentState: () => PmicControlState,
         protected hardwareVersion?: string,
         readonly pmicRevision?: number,
     ) {
