@@ -5,21 +5,12 @@
  */
 
 import { helpers } from '../../tests/helpers';
-import { type LdoSetExtraArgs } from '../../types';
 import { PMIC_1012_LDOS, setupMocksWithShellParser } from '../tests/helpers';
 import { onOffControlValues } from './types';
 
 describe('PMIC 1012 - Setters Online tests', () => {
     const { mockOnLdoUpdate, mockEnqueueRequest, pmic } =
         setupMocksWithShellParser();
-
-    const extraArgs: LdoSetExtraArgs = {
-        currState: {
-            mode: 'LDO',
-            onOffControl: 'Software',
-            vOutSel: 'Software',
-        },
-    };
 
     describe('Setters and effects state - success', () => {
         beforeEach(() => {
@@ -31,17 +22,15 @@ describe('PMIC 1012 - Setters Online tests', () => {
         });
 
         test.each(PMIC_1012_LDOS)('Set ldoVoltage index: %p', async index => {
-            const res = pmic.ldoModule[index].set.voltage?.(1.5, extraArgs);
+            await pmic.ldoModule[index].set.voltage?.(1.5);
 
             if (index === 1) {
                 // Disabled for Load Switch 2
-                await expect(res).rejects.toBeUndefined();
                 expect(mockEnqueueRequest).toBeCalledTimes(0);
                 expect(mockOnLdoUpdate).toBeCalledTimes(0);
                 return;
             }
 
-            await res;
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
@@ -60,41 +49,40 @@ describe('PMIC 1012 - Setters Online tests', () => {
                 })),
             ).flat(),
         )('Set ldoEnabled %p', async ({ index, enabled }) => {
-            await pmic.ldoModule[index].set.enabled(enabled, extraArgs);
+            await pmic.ldoModule[index].set.enabled(enabled);
+
+            // Updates should only be emitted when we get response
+            expect(mockOnLdoUpdate).toBeCalledTimes(0);
+
             expect(mockEnqueueRequest).toBeCalledTimes(1);
-            expect(mockEnqueueRequest).toBeCalledWith(
+            expect(mockEnqueueRequest).nthCalledWith(
+                1,
                 `npm1012 ldosw enable set ${index} ${enabled ? 'on' : 'off'}`,
                 expect.anything(),
                 undefined,
                 true,
             );
-
-            // Updates should only be emitted when we get response
-            expect(mockOnLdoUpdate).toBeCalledTimes(0);
         });
 
         test.each(PMIC_1012_LDOS)('Set ldoMode index: %p', async index => {
-            const res = pmic.ldoModule[index].set.mode?.(
-                'Load_switch',
-                extraArgs,
-            );
+            await pmic.ldoModule[index].set.mode?.('Load_switch');
+
+            expect(mockOnLdoUpdate).toBeCalledTimes(0);
+
             if (index === 1) {
                 // Disabled for Load Switch 2
-                await expect(res).rejects.toBeUndefined();
                 expect(mockEnqueueRequest).toBeCalledTimes(0);
-                expect(mockOnLdoUpdate).toBeCalledTimes(0);
                 return;
             }
 
-            await res;
             expect(mockEnqueueRequest).toBeCalledTimes(1);
-            expect(mockEnqueueRequest).toBeCalledWith(
+            expect(mockEnqueueRequest).nthCalledWith(
+                1,
                 `npm1012 ldosw mode set ${index} Load_switch`,
                 expect.anything(),
                 undefined,
                 true,
             );
-            expect(mockOnLdoUpdate).toBeCalledTimes(0);
         });
 
         test.each(
@@ -229,16 +217,17 @@ describe('PMIC 1012 - Setters Online tests', () => {
         test.each(PMIC_1012_LDOS)(
             'Set ldoVoltage onError case 1 - Fail immediately - index: %p',
             async index => {
-                await expect(
-                    pmic.ldoModule[index].set.voltage?.(1.5, extraArgs),
-                ).rejects.toBeUndefined();
+                const res = pmic.ldoModule[index].set.voltage?.(1.5);
 
                 if (index === 1) {
                     // Disabled for Load Switch 2
+                    await res;
                     expect(mockEnqueueRequest).toBeCalledTimes(0);
                     expect(mockOnLdoUpdate).toBeCalledTimes(0);
                     return;
                 }
+
+                await expect(res).rejects.toBeUndefined();
 
                 expect(mockEnqueueRequest).toBeCalledTimes(2);
                 expect(mockEnqueueRequest).nthCalledWith(
@@ -269,7 +258,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             'Set ldoEnabled - Fail immediately - index: %p',
             async ({ index, enabled }) => {
                 await expect(
-                    pmic.ldoModule[index].set.enabled(enabled, extraArgs),
+                    pmic.ldoModule[index].set.enabled(enabled),
                 ).rejects.toBeUndefined();
 
                 expect(mockEnqueueRequest).toBeCalledTimes(2);
@@ -295,15 +284,16 @@ describe('PMIC 1012 - Setters Online tests', () => {
         test.each(PMIC_1012_LDOS)(
             'Set ldoMode - Fail immediately - index: %p',
             async index => {
-                await expect(
-                    pmic.ldoModule[index].set.mode?.('Load_switch', extraArgs),
-                ).rejects.toBeUndefined();
+                const res = pmic.ldoModule[index].set.mode?.('Load_switch');
 
                 // Disabled for Load Switch 2
                 if (index === 1) {
+                    await res;
                     expect(mockEnqueueRequest).toBeCalledTimes(0);
                     return;
                 }
+
+                await expect(res).rejects.toBeUndefined();
 
                 expect(mockEnqueueRequest).toBeCalledTimes(2);
                 expect(mockEnqueueRequest).toBeCalledWith(
