@@ -36,7 +36,7 @@ import type {
     UserOtpConfigSettingUpdatePayload,
 } from './npm/types';
 
-interface pmicControlState {
+export interface PmicControlState {
     npmDevice?: BaseNpmDevice;
     charger?: Charger;
     boosts: Boost[];
@@ -68,7 +68,7 @@ interface pmicControlState {
     userOtp?: UserOtp;
 }
 
-const initialState: pmicControlState = {
+const initialState: PmicControlState = {
     boosts: [],
     bucks: [],
     ldos: [],
@@ -492,6 +492,8 @@ export const isUsbConnected = (state: RootState): boolean => {
     );
 };
 
+export const getPmicControlState = (state: RootState): PmicControlState =>
+    state.app.pmicControl;
 export const getEventRecording = (state: RootState) =>
     state.app.pmicControl.eventRecordingPath !== undefined &&
     state.app.pmicControl.eventRecordingPath.length > 0;
