@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import {
     Alert,
     type AppDispatch,
@@ -32,6 +32,7 @@ import {
     getEventRecording,
     getEventRecordingPath,
     getNpmDevice as getNpmDeviceSlice,
+    getPmicControlState,
     getPmicState,
     isBatteryConnected,
     isSupportedVersion,
@@ -98,6 +99,7 @@ import {
 import { type PmicDialog } from './types';
 
 export default () => {
+    const store = useStore<RootState>();
     const [isPMICPowered, setPMICPowered] = useState(false);
     const virtualDeviceSelected = useSelector(selectedVirtualDevice);
     const shellParser = useSelector(getShellParser);
@@ -121,8 +123,10 @@ export default () => {
 
     useEffect(() => {
         if (shellParser) {
-            getNpmDevice(shellParser, pmicDialog =>
-                dispatch(dialogHandler(pmicDialog)),
+            getNpmDevice(
+                shellParser,
+                pmicDialog => dispatch(dialogHandler(pmicDialog)),
+                () => getPmicControlState(store.getState()),
             ).then(dev => {
                 dispatch(setNpmDevice(dev));
 
@@ -134,7 +138,7 @@ export default () => {
         } else if (!virtualDeviceSelected) {
             dispatch(setNpmDevice(undefined));
         }
-    }, [dispatch, shellParser, virtualDeviceSelected]);
+    }, [dispatch, shellParser, virtualDeviceSelected, store]);
 
     useEffect(() => {
         if (
