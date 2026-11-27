@@ -7,6 +7,7 @@
 import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import { type RootState } from '../../../../appReducer';
+import { type PmicControlState } from '../../pmicControlSlice';
 import BaseNpmDevice from '../basePmicDevice';
 import {
     isModuleDataPair,
@@ -41,6 +42,7 @@ export default class Npm2100 extends BaseNpmDevice {
     constructor(
         shellParser: ShellParser | undefined,
         dialogHandler: ((pmicDialog: PmicDialog) => void) | null,
+        fetchCurrentState: () => PmicControlState,
     ) {
         super(
             'npm2100',
@@ -75,6 +77,7 @@ export default class Npm2100 extends BaseNpmDevice {
                 charger: false,
                 sensor: false,
             },
+            fetchCurrentState,
         );
 
         if (shellParser) {
