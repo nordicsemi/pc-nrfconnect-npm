@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
-
 import {
     PMIC_1300_BUCKS,
     PMIC_1300_GPIOS,
@@ -16,7 +14,7 @@ import {
     setupMocksBase as GenericsetupMocksBase,
     setupMocksWithShellParser as GenericSetupMocksWithShellParser,
 } from '../../tests/helpers';
-import { type PmicDialog } from '../../types';
+import { type ModuleParams } from '../../types';
 import Npm1304 from '../pmic1304Device';
 
 export const PMIC_1304_BUCKS = PMIC_1300_BUCKS;
@@ -24,21 +22,20 @@ export const PMIC_1304_LDOS = PMIC_1300_LDOS;
 export const PMIC_1304_GPIOS = PMIC_1300_GPIOS;
 export const PMIC_1304_LEDS = PMIC_1300_LEDS;
 
-export const setupMocksBase = (
-    shellParser: ShellParser | undefined = undefined,
-) =>
+export const setupMocksBase = () =>
     GenericsetupMocksBase(
         (
-            sp: ShellParser | undefined,
-            dialogHandler: ((dialog: PmicDialog) => void) | null,
-        ) => new Npm1304(sp, dialogHandler),
-        shellParser,
+            sp: ModuleParams['shellParser'],
+            dialogHandler: ModuleParams['dialogHandler'],
+            fetchState: ModuleParams['fetchCurrentState'],
+        ) => new Npm1304(sp, dialogHandler, fetchState),
     );
 
 export const setupMocksWithShellParser = () =>
     GenericSetupMocksWithShellParser(
         (
-            sp: ShellParser | undefined,
-            dialogHandler: ((dialog: PmicDialog) => void) | null,
-        ) => new Npm1304(sp, dialogHandler),
+            sp: ModuleParams['shellParser'],
+            dialogHandler: ModuleParams['dialogHandler'],
+            fetchCurrentState: ModuleParams['fetchCurrentState'],
+        ) => new Npm1304(sp, dialogHandler, fetchCurrentState),
     );
