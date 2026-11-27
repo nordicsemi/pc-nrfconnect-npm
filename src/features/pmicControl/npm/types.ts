@@ -14,6 +14,7 @@ import {
 import { z } from 'zod';
 
 import { type RangeOrNumberArray } from '../../../utils/helpers';
+import { type PmicControlState } from '../pmicControlSlice';
 import type BaseNpmDevice from './basePmicDevice';
 import type {
     AlternateVOutControl as BuckAlternateVOutControl1012,
@@ -954,6 +955,7 @@ export type ModuleParams = {
     offlineMode: boolean;
     npmDevice: BaseNpmDevice;
     pmicRevision: number | undefined;
+    fetchCurrentState: () => PmicControlState;
 };
 
 export interface IModule<T> {
