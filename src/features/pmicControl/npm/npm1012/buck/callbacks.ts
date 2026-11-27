@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { parseLogData } from '../../pmicHelpers';
-import { type Buck, type ModuleParams } from '../../types';
 import {
-    parseFloatFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseLogData,
+    parseOnOff,
+    parseToFloat,
+    toRegex,
+} from '../../pmicHelpers';
+import { type Buck, type ModuleParams } from '../../types';
 import {
     type AlternateVOutControl,
     iLimLvlKeys,
@@ -63,34 +66,31 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck vout software (get|set) 0',
-            msg => {
-                const vOutNormal = parseFloatFromCmdReply(msg);
-                if (vOutNormal === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck vout software', true, 0),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        vOutNormal,
+                        vOutNormal: parseToFloat(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck pulldown (get|set)',
+            toRegex('npm1012 buck pulldown', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg);
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const activeDischargeResistance = pullDownResKeys.find(
-                    v => v === res,
+                    v => v.toLowerCase() === res,
                 );
-                if (activeDischargeResistance === undefined) return;
-
+                if (activeDischargeResistance === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -99,37 +99,33 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck vout software (get|set) 1',
-            msg => {
-                const alternateVOut = parseFloatFromCmdReply(msg);
-                if (alternateVOut === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck vout software', true, 1),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        alternateVOut,
+                        alternateVOut: parseToFloat(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck voutsel (get|set)',
-            msg => {
+            toRegex('npm1012 buck voutsel', true, undefined, '(\\w+)'),
+            res => {
                 let alternateVOutControl: AlternateVOutControl = 'OFF';
 
-                switch (parseValueFromCmdReply(msg)?.toLowerCase()) {
+                switch (parseColonBasedAnswer(res)?.toLowerCase()) {
                     case 'vout1':
                         alternateVOutControl = 'OFF';
                         break;
@@ -148,16 +144,16 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck voutselctrl (get|set)',
+            toRegex('npm1012 buck voutselctrl', true, undefined, '(\\w+)'),
             msg => {
                 let update: Partial<Buck> = {};
-                switch (parseValueFromCmdReply(msg)?.toLowerCase()) {
+                switch (parseColonBasedAnswer(msg)?.toLowerCase()) {
                     case 'gpio':
                         update = { alternateVOutControl: 'GPIO' };
                         break;
@@ -177,39 +173,37 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck passthrough (get|set)',
-            msg => {
-                const automaticPassthrough = parseOnOffFromCmdReply(msg);
-                if (automaticPassthrough === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck passthrough', true, undefined, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        automaticPassthrough,
+                        automaticPassthrough: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck pwrmode (get|set)',
+            toRegex('npm1012 buck pwrmode', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const modeControl = modeControlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (modeControl === undefined) return;
+                if (modeControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -218,39 +212,37 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck enable (get|set)',
-            msg => {
-                const enabled = parseOnOffFromCmdReply(msg);
-                if (enabled === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck enable', true, undefined, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        enabled,
+                        enabled: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck enablectrl (get|set)',
+            toRegex('npm1012 buck enablectrl', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const onOffControl = onOffControlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (onOffControl === undefined) return;
+                if (onOffControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -259,19 +251,21 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck peakilim (get|set)',
+            toRegex('npm1012 buck peakilim', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const peakCurrentLimit = iLimLvlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (peakCurrentLimit === undefined) return;
+                if (peakCurrentLimit === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -280,59 +274,53 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck autopull (get|set)',
-            msg => {
-                const quickVOutDischarge = parseOnOffFromCmdReply(msg);
-                if (quickVOutDischarge === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck autopull', true, undefined, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        quickVOutDischarge,
+                        quickVOutDischarge: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck scprotect (get|set)',
-            msg => {
-                const shortCircuitProtection = parseOnOffFromCmdReply(msg);
-                if (shortCircuitProtection === undefined) {
-                    return;
-                }
+            toRegex('npm1012 buck scprotect', true, undefined, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        shortCircuitProtection,
+                        shortCircuitProtection: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck softstartilim (get|set)',
+            toRegex('npm1012 buck softstartilim', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const softStartPeakCurrentLimit = iLimStartLvlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (softStartPeakCurrentLimit === undefined) return;
+                if (softStartPeakCurrentLimit === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -341,18 +329,20 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck bias lp (get|set)',
+            toRegex('npm1012 buck bias lp', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const vOutComparatorBiasCurrentLPMode =
                     vOutCompBiasLPModeKeys.find(v => v.toLowerCase() === res);
-                if (vOutComparatorBiasCurrentLPMode === undefined) return;
+                if (vOutComparatorBiasCurrentLPMode === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -361,18 +351,20 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck bias ulp (get|set)',
+            toRegex('npm1012 buck bias ulp', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const vOutComparatorBiasCurrentULPMode =
                     vOutCompBiasULPModeKeys.find(v => v.toLowerCase() === res);
-                if (vOutComparatorBiasCurrentULPMode === undefined) return;
+                if (vOutComparatorBiasCurrentULPMode === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -381,19 +373,21 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 buck ripple (get|set)',
+            toRegex('npm1012 buck ripple', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const vOutRippleControl = vOutRippleControlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vOutRippleControl === undefined) return;
+                if (vOutRippleControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -402,7 +396,7 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
