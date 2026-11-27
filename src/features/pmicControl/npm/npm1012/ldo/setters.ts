@@ -178,7 +178,7 @@ export class LdoSet {
     mode(mode: LdoMode, extraArgs?: LdoSetExtraArgs) {
         return new Promise<void>((resolve, reject) => {
             if (this.index === 1) {
-                reject();
+                resolve();
                 return; // Disabled for Load Switch 2
             }
 
@@ -235,7 +235,7 @@ export class LdoSet {
 
         return new Promise<void>((resolve, reject) => {
             if (this.index === 1) {
-                reject();
+                resolve();
                 return; // Disabled for Load Switch 2
             }
 
@@ -512,7 +512,7 @@ export class LdoSet {
     vOutSel(vOutSel: LdoVOutSel, extraArgs?: LdoSetExtraArgs) {
         return new Promise<void>((resolve, reject) => {
             if (this.index === 1) {
-                reject();
+                resolve();
                 return; // Disabled for Load Switch 2
             }
 
