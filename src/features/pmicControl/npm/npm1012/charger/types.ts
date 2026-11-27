@@ -133,10 +133,10 @@ export const vThrottleLvlRange = {
 export const vThrottleLvlValues = getRange([vThrottleLvlRange]);
 
 export const vTrickleLvlKV = [
-    ['2.9', '2.9 V'],
-    ['2.5', '2.5 V'],
-    ['2.7', '2.7 V'],
-    ['3.1', '3.1 V'],
+    [2.9, '2.9 V'],
+    [2.5, '2.5 V'],
+    [2.7, '2.7 V'],
+    [3.1, '3.1 V'],
 ] as const;
 export const vTrickleLvlKeys = vTrickleLvlKV.map(kv => kv[0]);
 export const vTrickleLvlValues = vTrickleLvlKV.map(kv => kv[1]);
