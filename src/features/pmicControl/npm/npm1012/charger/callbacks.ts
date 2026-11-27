@@ -588,7 +588,7 @@ export default (
         shellParser.registerCommandCallback(
             'npm1012 charger voltage trickle (get|set)',
             msg => {
-                const res = parseValueFromCmdReply(msg);
+                const res = parseFloatFromCmdReply(msg);
                 const vTrickleFast = vTrickleLvlKeys.find(v => v === res);
                 if (vTrickleFast === undefined) {
                     return;

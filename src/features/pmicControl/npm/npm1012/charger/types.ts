@@ -206,6 +206,6 @@ export const defaultValues: DefaultValues = {
     vTermCoolLvl: vTermLvlValues[0],
     vTermWarmLvl: vTermLvlValues[0],
     vThrottleLvl: vThrottleLvlRange.min,
-    vTrickleLvl: '2.9',
+    vTrickleLvl: 2.9,
     vWeakLvl: vWeakLvlRange.min,
 };
