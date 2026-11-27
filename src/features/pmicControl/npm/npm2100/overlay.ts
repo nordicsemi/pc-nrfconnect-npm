@@ -201,8 +201,8 @@ const generateLDOSW = (
                 }
                 ${
                     ldo.overcurrentProtection &&
-                    typeof ldo.softStartCurrentLdoMode === 'number' &&
-                    typeof ldo.softStartCurrentLoadSwitchMode === 'number'
+                    ldo.softStartCurrentLdoMode !== undefined &&
+                    ldo.softStartCurrentLoadSwitchMode !== undefined
                         ? `regulator-init-microamp = <${milliToMicro(
                               ldo.mode === 'LDO'
                                   ? ldo.softStartCurrentLdoMode
