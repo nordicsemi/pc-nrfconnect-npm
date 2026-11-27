@@ -97,7 +97,7 @@ export default ({ disabled }: BatteryCardProperties) => {
                                         !Number.isNaN(
                                             fuelGaugeSettings.actualCapacity,
                                         )
-                                            ? `${fuelGaugeSettings.actualCapacity.toFixed(1)} %`
+                                            ? `${fuelGaugeSettings.actualCapacity.toFixed(1)}%`
                                             : 'N/A'}
                                     </div>
                                 </div>
@@ -121,7 +121,7 @@ export default ({ disabled }: BatteryCardProperties) => {
                                             !Number.isNaN(
                                                 fuelGaugeSettings.estimatedBatteryResistance,
                                             )
-                                                ? `${fuelGaugeSettings.estimatedBatteryResistance.toFixed(3)} Ω`
+                                                ? `${fuelGaugeSettings.estimatedBatteryResistance.toFixed(3)}Ω`
                                                 : 'N/A'}
                                         </div>
                                     </div>
