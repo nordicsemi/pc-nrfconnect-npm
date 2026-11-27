@@ -18,7 +18,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
         expect(mockEnqueueRequest).toBeCalledTimes(1);
         expect(mockEnqueueRequest).toBeCalledWith(
-            `npm1012 buck vout software get 0`,
+            'npm1012 buck vout software get 0',
             expect.anything(),
             undefined,
             true,
@@ -32,7 +32,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck vout software get 1`,
+                'npm1012 buck vout software get 1',
                 expect.anything(),
                 undefined,
                 true,
@@ -45,7 +45,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
         expect(mockEnqueueRequest).toBeCalledTimes(1);
         expect(mockEnqueueRequest).toBeCalledWith(
-            `npm1012 buck voutselctrl get`,
+            'npm1012 buck voutselctrl get',
             expect.anything(),
             undefined,
             true,
@@ -59,7 +59,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck pwrmode get`,
+                'npm1012 buck pwrmode get',
                 expect.anything(),
                 undefined,
                 true,
@@ -74,7 +74,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck enablectrl get`,
+                'npm1012 buck enablectrl get',
                 expect.anything(),
                 undefined,
                 true,
@@ -89,7 +89,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck enable get`,
+                'npm1012 buck enable get',
                 expect.anything(),
                 undefined,
                 true,
@@ -104,7 +104,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck pulldown get`,
+                'npm1012 buck pulldown get',
                 expect.anything(),
                 undefined,
                 true,
@@ -119,7 +119,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck vout software get 1`,
+                'npm1012 buck vout software get 1',
                 expect.anything(),
                 undefined,
                 true,
@@ -134,7 +134,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck voutselctrl get`,
+                'npm1012 buck voutselctrl get',
                 expect.anything(),
                 undefined,
                 true,
@@ -149,7 +149,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck passthrough get`,
+                'npm1012 buck passthrough get',
                 expect.anything(),
                 undefined,
                 true,
@@ -164,7 +164,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck autopull get`,
+                'npm1012 buck autopull get',
                 expect.anything(),
                 undefined,
                 true,
@@ -179,7 +179,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck peakilim get`,
+                'npm1012 buck peakilim get',
                 expect.anything(),
                 undefined,
                 true,
@@ -194,7 +194,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck scprotect get`,
+                'npm1012 buck scprotect get',
                 expect.anything(),
                 undefined,
                 true,
@@ -209,7 +209,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck softstartilim get`,
+                'npm1012 buck softstartilim get',
                 expect.anything(),
                 undefined,
                 true,
@@ -224,7 +224,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck bias lp get`,
+                'npm1012 buck bias lp get',
                 expect.anything(),
                 undefined,
                 true,
@@ -239,7 +239,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck bias ulp get`,
+                'npm1012 buck bias ulp get',
                 expect.anything(),
                 undefined,
                 true,
@@ -254,7 +254,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck ripple get`,
+                'npm1012 buck ripple get',
                 expect.anything(),
                 undefined,
                 true,
