@@ -7,6 +7,7 @@
 import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import { type RootState } from '../../../../appReducer';
+import { type PmicControlState } from '../../pmicControlSlice';
 import type BaseNpmDevice from '../basePmicDevice';
 import nPM1300Device from '../npm1300/pmic1300Device';
 import { parseLogData, parseToFloat } from '../pmicHelpers';
@@ -27,12 +28,14 @@ export default class Npm1304 extends nPM1300Device {
     constructor(
         shellParser: ShellParser | undefined,
         dialogHandler: ((dialog: PmicDialog) => void) | null,
+        fetchCurrentState: () => PmicControlState,
         hardwareVersion?: string,
         pmicVersion?: number,
     ) {
         super(
             shellParser,
             dialogHandler,
+            fetchCurrentState,
             {
                 ChargerModule,
                 BatteryProfiler,
