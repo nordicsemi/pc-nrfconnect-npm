@@ -110,7 +110,7 @@ export type VBatLowLvl = (typeof vBatLowLvlKeys)[number];
 
 export const vLowerCutOffLvlRange = {
     decimals: 2,
-    max: 3.6,
+    max: 3.8,
     min: 2.7, // V
     step: 0.05,
 } as const;
