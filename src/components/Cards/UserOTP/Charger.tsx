@@ -68,18 +68,6 @@ export default ({
         userOtp.settings.chargerVWeakLvl.value,
     ]);
 
-    const setConfigValueExtraArgs = {
-        otpLocked: userOtp.otpLocked,
-    };
-
-    const chargerIChgState = {
-        iChgCoolLvl: userOtp.settings.chargerIChgCoolLvl.value,
-        iChgDouble: userOtp.settings.chargerIChgDouble.value,
-        iChgDoubleLocked: userOtp.settings.chargerIChgDouble.lock,
-        iChgLvl: userOtp.settings.chargerIChgLvl.value,
-        iChgWarmLvl: userOtp.settings.chargerIChgWarmLvl.value,
-    };
-
     return (
         <Card
             title={
@@ -114,16 +102,10 @@ export default ({
                         isToggled={userOtp.settings.chargerEnable.value}
                         label="Enable Charger"
                         onToggle={value =>
-                            module.set.configValue(
-                                { key: 'chargerEnable', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings.chargerEnable.lock,
-                                    },
-                                },
-                            )
+                            module.set.configValue({
+                                key: 'chargerEnable',
+                                value,
+                            })
                         }
                     />
                 </div>
@@ -155,18 +137,10 @@ export default ({
                             </div>
                         }
                         onToggle={value =>
-                            module.set.configValue(
-                                { key: 'chargerIChgDouble', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    chargerIChgState,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings.chargerIChgDouble
-                                                .lock,
-                                    },
-                                },
-                            )
+                            module.set.configValue({
+                                key: 'chargerIChgDouble',
+                                value,
+                            })
                         }
                     />
                 </div>
@@ -198,16 +172,10 @@ export default ({
                     }
                     onChange={setInternalVTermLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerVTermLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVTermLvl.lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVTermLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerVTermLvl}
                     showSlider
@@ -243,17 +211,7 @@ export default ({
                     }
                     onChange={setInternalIChgLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerIChgLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                chargerIChgState,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerIChgLvl.lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({ key: 'chargerIChgLvl', value })
                     }
                     range={module.ranges.configChargerIChgLvl}
                     showSlider
@@ -288,16 +246,10 @@ export default ({
                         </div>
                     }
                     onSelect={item =>
-                        module.set.configValue(
-                            { key: 'chargerITermLvl', value: item.value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerITermLvl.lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerITermLvl',
+                            value: item.value,
+                        })
                     }
                     selectedItem={
                         module.values.configChargerITermLvl.find(
@@ -331,17 +283,10 @@ export default ({
                         isToggled={userOtp.settings.chargerWeakChgEnable.value}
                         label="Enable Weak Battery Charging"
                         onToggle={value => {
-                            module.set.configValue(
-                                { key: 'chargerWeakChgEnable', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings
-                                                .chargerWeakChgEnable.lock,
-                                    },
-                                },
-                            );
+                            module.set.configValue({
+                                key: 'chargerWeakChgEnable',
+                                value,
+                            });
                         }}
                     />
                 </div>
@@ -373,16 +318,10 @@ export default ({
                     }
                     onChange={setInternalVWeakLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerVWeakLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVWeakLvl.lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVWeakLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerVWeakLvl}
                     showSlider
@@ -417,17 +356,10 @@ export default ({
                         </div>
                     }
                     onSelect={item =>
-                        module.set.configValue(
-                            { key: 'chargerVTrickleLvl', value: item.value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVTrickleLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVTrickleLvl',
+                            value: item.value,
+                        })
                     }
                     selectedItem={
                         module.values.configChargerVTrickleLvl.find(
@@ -464,17 +396,10 @@ export default ({
                         </div>
                     }
                     onSelect={item =>
-                        module.set.configValue(
-                            { key: 'chargerITrickleLvl', value: item.value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerITrickleLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerITrickleLvl',
+                            value: item.value,
+                        })
                     }
                     selectedItem={
                         module.values.configChargerITrickleLvl.find(
@@ -515,17 +440,10 @@ export default ({
                             </div>
                         }
                         onToggle={value => {
-                            module.set.configValue(
-                                { key: 'chargerVBatLowChgEnable', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings
-                                                .chargerVBatLowChgEnable.lock,
-                                    },
-                                },
-                            );
+                            module.set.configValue({
+                                key: 'chargerVBatLowChgEnable',
+                                value,
+                            });
                         }}
                     />
                 </div>
@@ -556,16 +474,10 @@ export default ({
                         </div>
                     }
                     onSelect={item =>
-                        module.set.configValue(
-                            { key: 'chargerVBatLowLvl', value: item.value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVBatLowLvl.lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVBatLowLvl',
+                            value: item.value,
+                        })
                     }
                     selectedItem={
                         module.values.configChargerVBatLowLvl.find(
@@ -599,17 +511,10 @@ export default ({
                         isToggled={userOtp.settings.chargerJeitaEnable.value}
                         label="Enable Advanced Charging Profile"
                         onToggle={value => {
-                            module.set.configValue(
-                                { key: 'chargerJeitaEnable', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings.chargerJeitaEnable
-                                                .lock,
-                                    },
-                                },
-                            );
+                            module.set.configValue({
+                                key: 'chargerJeitaEnable',
+                                value,
+                            });
                         }}
                     />
                 </div>
@@ -641,18 +546,10 @@ export default ({
                     }
                     onChange={setInternalIChgCoolLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerIChgCoolLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                chargerIChgState,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerIChgCoolLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerIChgCoolLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerIChgLvl}
                     showSlider
@@ -687,17 +584,10 @@ export default ({
                     }
                     onChange={setInternalVTermCoolLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerVTermCoolLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVTermCoolLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVTermCoolLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerVTermCoolLvl}
                     showSlider
@@ -732,18 +622,10 @@ export default ({
                     }
                     onChange={setInternalIChgWarmLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerIChgWarmLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                chargerIChgState,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerIChgWarmLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerIChgWarmLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerIChgLvl}
                     showSlider
@@ -778,17 +660,10 @@ export default ({
                     }
                     onChange={setInternalVTermWarmLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'chargerVTermWarmLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.chargerVTermWarmLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'chargerVTermWarmLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configChargerVTermWarmLvl}
                     showSlider

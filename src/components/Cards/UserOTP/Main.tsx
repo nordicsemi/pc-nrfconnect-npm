@@ -35,10 +35,6 @@ export default ({ userOtp, disabled, module }: UserOtpMainCardProperties) => {
         setInternalOtpLockVersion(userOtp.settings.mainOtpLockVersion.value);
     }, [userOtp.settings.mainOtpLockVersion.value]);
 
-    const setConfigValueExtraArgs = {
-        otpLocked: userOtp.otpLocked,
-    };
-
     return (
         <Card
             title={
@@ -73,17 +69,10 @@ export default ({ userOtp, disabled, module }: UserOtpMainCardProperties) => {
                         label="OTP Version"
                         onChange={setInternalOtpLockVersion}
                         onChangeComplete={value =>
-                            module.set.configValue(
-                                { key: 'mainOtpLockVersion', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings.mainOtpLockVersion
-                                                .lock,
-                                    },
-                                },
-                            )
+                            module.set.configValue({
+                                key: 'mainOtpLockVersion',
+                                value,
+                            })
                         }
                         range={module.ranges.configOtpControlLockVersion}
                         value={internalOtpLockVersion}
@@ -114,17 +103,10 @@ export default ({ userOtp, disabled, module }: UserOtpMainCardProperties) => {
                         label="Lock OTP"
                         onToggle={value => {
                             setInternalOtpLockState(value);
-                            module.set.configValue(
-                                { key: 'mainOtpLockState', value },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    ...{
-                                        settingLocked:
-                                            userOtp.settings.mainOtpLockState
-                                                .lock,
-                                    },
-                                },
-                            );
+                            module.set.configValue({
+                                key: 'mainOtpLockState',
+                                value,
+                            });
                         }}
                     />
                 </div>

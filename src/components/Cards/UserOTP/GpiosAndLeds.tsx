@@ -22,175 +22,136 @@ export default ({
     userOtp,
     disabled,
     module,
-}: UserOtpGpioLedCardProperties) => {
-    const setConfigValueExtraArgs = {
-        otpLocked: userOtp.otpLocked,
-    };
+}: UserOtpGpioLedCardProperties) => (
+    <Card
+        title={
+            <div className="tw-flex tw-justify-between">
+                <span>GPIOs</span>
 
-    return (
-        <Card
-            title={
-                <div className="tw-flex tw-justify-between">
-                    <span>GPIOs</span>
-
-                    <div className="d-flex">
-                        <Toggle
-                            disabled={
-                                disabled ||
-                                userOtp.updateInProgress ||
-                                userOtp.otpLocked ||
-                                userOtp.settings.gpio.lock
-                            }
-                            isToggled={userOtp.settings.gpio.program}
-                            label="Program"
-                            onToggle={value =>
-                                module.set.configProgram({
-                                    key: 'gpio',
-                                    value,
-                                })
-                            }
-                        />
-                    </div>
-                </div>
-            }
-        >
-            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
-                <div className="tw-w-full">
+                <div className="d-flex">
                     <Toggle
-                        disabled={disabled || userOtp.updateInProgress}
-                        isToggled={
-                            userOtp.settings.gpio0InputBufferAndPullDownEnable
-                                .value
+                        disabled={
+                            disabled ||
+                            userOtp.updateInProgress ||
+                            userOtp.otpLocked ||
+                            userOtp.settings.gpio.lock
                         }
-                        label="GPIO0 Enable Input Buffer & Pull-Down"
+                        isToggled={userOtp.settings.gpio.program}
+                        label="Program"
                         onToggle={value =>
-                            module.set.configValue(
-                                {
-                                    key: 'gpio0InputBufferAndPullDownEnable',
-                                    value,
-                                },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    settingLocked:
-                                        userOtp.settings
-                                            .gpio0InputBufferAndPullDownEnable
-                                            .lock,
-                                },
-                            )
+                            module.set.configProgram({
+                                key: 'gpio',
+                                value,
+                            })
                         }
                     />
                 </div>
+            </div>
+        }
+    >
+        <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+            <div className="tw-w-full">
                 <Toggle
-                    disabled={
-                        disabled ||
-                        userOtp.updateInProgress ||
-                        userOtp.otpLocked ||
-                        userOtp.settings.gpio0InputBufferAndPullDownEnable.lock
-                    }
+                    disabled={disabled || userOtp.updateInProgress}
                     isToggled={
-                        userOtp.settings.gpio0InputBufferAndPullDownEnable
-                            .program
+                        userOtp.settings.gpio0InputBufferAndPullDownEnable.value
                     }
+                    label="GPIO0 Enable Input Buffer & Pull-Down"
                     onToggle={value =>
-                        module.set.configProgram({
+                        module.set.configValue({
                             key: 'gpio0InputBufferAndPullDownEnable',
                             value,
                         })
                     }
                 />
             </div>
+            <Toggle
+                disabled={
+                    disabled ||
+                    userOtp.updateInProgress ||
+                    userOtp.otpLocked ||
+                    userOtp.settings.gpio0InputBufferAndPullDownEnable.lock
+                }
+                isToggled={
+                    userOtp.settings.gpio0InputBufferAndPullDownEnable.program
+                }
+                onToggle={value =>
+                    module.set.configProgram({
+                        key: 'gpio0InputBufferAndPullDownEnable',
+                        value,
+                    })
+                }
+            />
+        </div>
 
-            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
-                <div className="tw-w-full">
-                    <Toggle
-                        disabled={disabled || userOtp.updateInProgress}
-                        isToggled={
-                            userOtp.settings.gpio1InputBufferAndPullDownEnable
-                                .value
-                        }
-                        label="GPIO1 Enable Input Buffer & Pull-Down"
-                        onToggle={value =>
-                            module.set.configValue(
-                                {
-                                    key: 'gpio1InputBufferAndPullDownEnable',
-                                    value,
-                                },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    settingLocked:
-                                        userOtp.settings
-                                            .gpio1InputBufferAndPullDownEnable
-                                            .lock,
-                                },
-                            )
-                        }
-                    />
-                </div>
+        <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+            <div className="tw-w-full">
                 <Toggle
-                    disabled={
-                        disabled ||
-                        userOtp.updateInProgress ||
-                        userOtp.otpLocked ||
-                        userOtp.settings.gpio1InputBufferAndPullDownEnable.lock
-                    }
+                    disabled={disabled || userOtp.updateInProgress}
                     isToggled={
-                        userOtp.settings.gpio1InputBufferAndPullDownEnable
-                            .program
+                        userOtp.settings.gpio1InputBufferAndPullDownEnable.value
                     }
+                    label="GPIO1 Enable Input Buffer & Pull-Down"
                     onToggle={value =>
-                        module.set.configProgram({
+                        module.set.configValue({
                             key: 'gpio1InputBufferAndPullDownEnable',
                             value,
                         })
                     }
                 />
             </div>
+            <Toggle
+                disabled={
+                    disabled ||
+                    userOtp.updateInProgress ||
+                    userOtp.otpLocked ||
+                    userOtp.settings.gpio1InputBufferAndPullDownEnable.lock
+                }
+                isToggled={
+                    userOtp.settings.gpio1InputBufferAndPullDownEnable.program
+                }
+                onToggle={value =>
+                    module.set.configProgram({
+                        key: 'gpio1InputBufferAndPullDownEnable',
+                        value,
+                    })
+                }
+            />
+        </div>
 
-            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
-                <div className="tw-w-full">
-                    <Toggle
-                        disabled={disabled || userOtp.updateInProgress}
-                        isToggled={
-                            userOtp.settings.gpio2InputBufferAndPullDownEnable
-                                .value
-                        }
-                        label="GPIO2 Enable Input Buffer & Pull-Down"
-                        onToggle={value =>
-                            module.set.configValue(
-                                {
-                                    key: 'gpio2InputBufferAndPullDownEnable',
-                                    value,
-                                },
-                                {
-                                    ...setConfigValueExtraArgs,
-                                    settingLocked:
-                                        userOtp.settings
-                                            .gpio2InputBufferAndPullDownEnable
-                                            .lock,
-                                },
-                            )
-                        }
-                    />
-                </div>
+        <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+            <div className="tw-w-full">
                 <Toggle
-                    disabled={
-                        disabled ||
-                        userOtp.updateInProgress ||
-                        userOtp.otpLocked ||
-                        userOtp.settings.gpio2InputBufferAndPullDownEnable.lock
-                    }
+                    disabled={disabled || userOtp.updateInProgress}
                     isToggled={
-                        userOtp.settings.gpio2InputBufferAndPullDownEnable
-                            .program
+                        userOtp.settings.gpio2InputBufferAndPullDownEnable.value
                     }
+                    label="GPIO2 Enable Input Buffer & Pull-Down"
                     onToggle={value =>
-                        module.set.configProgram({
+                        module.set.configValue({
                             key: 'gpio2InputBufferAndPullDownEnable',
                             value,
                         })
                     }
                 />
             </div>
-        </Card>
-    );
-};
+            <Toggle
+                disabled={
+                    disabled ||
+                    userOtp.updateInProgress ||
+                    userOtp.otpLocked ||
+                    userOtp.settings.gpio2InputBufferAndPullDownEnable.lock
+                }
+                isToggled={
+                    userOtp.settings.gpio2InputBufferAndPullDownEnable.program
+                }
+                onToggle={value =>
+                    module.set.configProgram({
+                        key: 'gpio2InputBufferAndPullDownEnable',
+                        value,
+                    })
+                }
+            />
+        </div>
+    </Card>
+);
