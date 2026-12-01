@@ -27,28 +27,13 @@ describe('PMIC 1012 - Setters offline tests', () => {
         },
     );
 
-    const setConfigValueExtraArgs = {
-        otpLocked: false,
-        settingLocked: false,
-        chargerIChgState: {
-            iChgCoolLvl: defaultProperties.chargerIChgCoolLvl.default,
-            iChgDouble: false,
-            iChgDoubleLocked: false,
-            iChgLvl: defaultProperties.chargerIChgLvl.default,
-            iChgWarmLvl: defaultProperties.chargerIChgWarmLvl.default,
-        },
-    };
-
     test.each(configKeysWithFwSupport.map(key => ({ key })))(
         'Set configValue %p',
         async ({ key }) => {
-            await pmic.userOtpModule?.set.configValue(
-                {
-                    key,
-                    value: defaultProperties[key].default,
-                },
-                setConfigValueExtraArgs,
-            );
+            await pmic.userOtpModule?.set.configValue({
+                key,
+                value: defaultProperties[key].default,
+            });
 
             expect(mockOnUserOtpConfigSettingUpdate).toBeCalled();
         },
