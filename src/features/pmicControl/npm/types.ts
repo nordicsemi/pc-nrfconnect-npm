@@ -761,18 +761,6 @@ export type UserOtpSetConfigValueKVArgs = {
     key: UserOtpConfigKey;
     value: UserOtpConfig[UserOtpConfigKey];
 };
-export type UserOtpSetConfigValueExtraArgs = {
-    otpLocked: boolean;
-    settingLocked: boolean;
-
-    chargerIChgState?: {
-        iChgCoolLvl: number;
-        iChgDouble: boolean;
-        iChgDoubleLocked: boolean;
-        iChgLvl: number;
-        iChgWarmLvl: number;
-    };
-};
 
 export interface UserOtpModule {
     actions: {
@@ -805,10 +793,7 @@ export interface UserOtpModule {
     };
     set: {
         configProgram: (args: UserOtpSetConfigProgramArgs) => Promise<void>;
-        configValue: (
-            kvArgs: UserOtpSetConfigValueKVArgs,
-            extraArgs: UserOtpSetConfigValueExtraArgs,
-        ) => Promise<void>;
+        configValue: (kvArgs: UserOtpSetConfigValueKVArgs) => Promise<void>;
     };
     values: {
         configChargerITermLvl: {
