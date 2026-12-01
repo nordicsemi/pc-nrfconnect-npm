@@ -10,7 +10,6 @@ import {
     type ModuleParams,
     type UserOtpConfigSettingUpdatePayload,
     type UserOtpSetConfigProgramArgs,
-    type UserOtpSetConfigValueExtraArgs,
     type UserOtpSetConfigValueKVArgs,
 } from '../../types';
 import {
@@ -22,7 +21,10 @@ import {
 } from './types';
 
 export class UserOtpSet {
-    constructor(private eventEmitter: ModuleParams['eventEmitter']) {}
+    constructor(
+        private eventEmitter: ModuleParams['eventEmitter'],
+        private fetchCurrentState: ModuleParams['fetchCurrentState'],
+    ) {}
 
     configProgram(args: UserOtpSetConfigProgramArgs) {
         return new Promise<void>(resolve => {
@@ -36,23 +38,18 @@ export class UserOtpSet {
         });
     }
 
-    configValue(
-        kvArgs: UserOtpSetConfigValueKVArgs,
-        extraArgs: UserOtpSetConfigValueExtraArgs,
-    ) {
-        return new Promise<void>((resolve, reject) => {
-            if (!kvArgs) {
-                reject();
-                return;
-            }
+    configValue(kvArgs: UserOtpSetConfigValueKVArgs) {
+        const currentState = this.fetchCurrentState().userOtp;
+        if (!kvArgs || !currentState) {
+            return Promise.reject();
+        }
 
+        return new Promise<void>((resolve, reject) => {
             const key = configKeys.find(v => v === kvArgs.key);
             if (!key) {
                 reject();
                 return;
             }
-
-            const { chargerIChgState, otpLocked, settingLocked } = extraArgs;
 
             const value = defaultProperties[key].values.find(
                 v => v === kvArgs.value,
@@ -62,23 +59,22 @@ export class UserOtpSet {
                 return;
             }
 
-            const locked = otpLocked || settingLocked;
+            const settingLocked = currentState.settings[key]?.lock ?? true;
+            const locked = currentState.otpLocked || settingLocked;
 
             const configUpdates: UserOtpConfigSettingUpdatePayload[] = [];
 
             if (key.startsWith('chargerIChg')) {
-                if (!chargerIChgState) {
-                    reject();
-                    return;
-                }
+                const iChgCoolLvl =
+                    currentState.settings.chargerIChgCoolLvl.value;
+                const iChgDouble =
+                    currentState.settings.chargerIChgDouble.value;
+                const iChgDoubleLocked =
+                    currentState.settings.chargerIChgDouble.lock;
+                const iChgLvl = currentState.settings.chargerIChgLvl.value;
+                const iChgWarmLvl =
+                    currentState.settings.chargerIChgWarmLvl.value;
 
-                const {
-                    iChgDouble,
-                    iChgDoubleLocked,
-                    iChgLvl,
-                    iChgCoolLvl,
-                    iChgWarmLvl,
-                } = chargerIChgState;
                 const iChgLvlInt = iChgLvlCurrentToInteger(iChgLvl, iChgDouble);
                 const iChgCoolLvlInt = iChgLvlCurrentToInteger(
                     iChgCoolLvl,
