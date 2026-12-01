@@ -9,9 +9,7 @@ import { type Range } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import {
     type Ldo,
     type LdoExport,
-    type LdoMode,
     type LdoModule,
-    type LdoVOutSel,
     type ModuleParams,
 } from '../../types';
 import ldoCallbacks from './callbacks';
@@ -85,17 +83,27 @@ export default class Module implements LdoModule {
     private _get: LdoGet;
     private _set: LdoSet;
     private _callbacks: (() => void)[];
+    private fetchCurrentState: ModuleParams['fetchCurrentState'];
+
     constructor({
-        index,
-        sendCommand,
         eventEmitter,
+        fetchCurrentState,
+        index,
         offlineMode,
+        sendCommand,
         shellParser,
     }: ModuleParams) {
         this.index = index;
         this._get = new LdoGet(sendCommand, index);
-        this._set = new LdoSet(eventEmitter, sendCommand, offlineMode, index);
+        this._set = new LdoSet(
+            eventEmitter,
+            fetchCurrentState,
+            sendCommand,
+            offlineMode,
+            index,
+        );
         this._callbacks = ldoCallbacks(shellParser, eventEmitter, index);
+        this.fetchCurrentState = fetchCurrentState;
     }
 
     get get() {
@@ -111,16 +119,16 @@ export default class Module implements LdoModule {
     }
 
     get values() {
+        const currentLdoState = this.fetchCurrentState().ldos[this.index];
         return {
-            onOffControl: (mode?: LdoMode, vOutSel?: LdoVOutSel) =>
-                onOffControlValuesForModeAndVOutSel(
-                    this.index,
-                    mode,
-                    vOutSel,
-                ).map(val => ({
-                    label: val,
-                    value: val,
-                })),
+            onOffControl: onOffControlValuesForModeAndVOutSel(
+                this.index,
+                currentLdoState.mode,
+                currentLdoState.vOutSel,
+            ).map(val => ({
+                label: val,
+                value: val,
+            })),
             softStartCurrent: softStartILimKVForIndex(this.index).map(
                 ([key, val]) => ({ label: val, value: key }),
             ),
