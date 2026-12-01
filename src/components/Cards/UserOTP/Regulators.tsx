@@ -35,10 +35,6 @@ export default ({
         setInternalBuckVOutLvl(userOtp.settings.regulatorsBuckVOutLvl.value);
     }, [userOtp.settings.regulatorsBuckVOutLvl.value]);
 
-    const setConfigValueExtraArgs = {
-        otpLocked: userOtp.otpLocked,
-    };
-
     return (
         <Card
             title={
@@ -79,16 +75,10 @@ export default ({
                                     userOtp.settings.regulatorsColdStartSel
                                         ?.lock;
                                 if (settingLocked !== undefined) {
-                                    module.set.configValue(
-                                        {
-                                            key: 'regulatorsColdStartSel',
-                                            value: item.value,
-                                        },
-                                        {
-                                            ...setConfigValueExtraArgs,
-                                            ...{ settingLocked },
-                                        },
-                                    );
+                                    module.set.configValue({
+                                        key: 'regulatorsColdStartSel',
+                                        value: item.value,
+                                    });
                                 }
                             }}
                             selectedItem={
@@ -127,17 +117,10 @@ export default ({
                     items={module.values.configRegulatorsBuckVOutSel}
                     label="BUCK Output Voltage Selection"
                     onSelect={item =>
-                        module.set.configValue(
-                            { key: 'regulatorsBuckVOutSel', value: item.value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.regulatorsBuckVOutSel
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'regulatorsBuckVOutSel',
+                            value: item.value,
+                        })
                     }
                     selectedItem={
                         module.values.configRegulatorsBuckVOutSel.find(
@@ -175,17 +158,10 @@ export default ({
                     }
                     onChange={setInternalBuckVOutLvl}
                     onChangeComplete={value =>
-                        module.set.configValue(
-                            { key: 'regulatorsBuckVOutLvl', value },
-                            {
-                                ...setConfigValueExtraArgs,
-                                ...{
-                                    settingLocked:
-                                        userOtp.settings.regulatorsBuckVOutLvl
-                                            .lock,
-                                },
-                            },
-                        )
+                        module.set.configValue({
+                            key: 'regulatorsBuckVOutLvl',
+                            value,
+                        })
                     }
                     range={module.ranges.configRegulatorsBuckVOutLvl}
                     showSlider
@@ -220,16 +196,10 @@ export default ({
                                 const settingLocked =
                                     userOtp.settings.regulatorsLdoVOutSel?.lock;
                                 if (settingLocked !== undefined) {
-                                    module.set.configValue(
-                                        {
-                                            key: 'regulatorsLdoVOutSel',
-                                            value: item.value,
-                                        },
-                                        {
-                                            ...setConfigValueExtraArgs,
-                                            ...{ settingLocked },
-                                        },
-                                    );
+                                    module.set.configValue({
+                                        key: 'regulatorsLdoVOutSel',
+                                        value: item.value,
+                                    });
                                 }
                             }}
                             selectedItem={
@@ -288,16 +258,10 @@ export default ({
                                     userOtp.settings
                                         .regulatorsLdoSoftStartILimLvl?.lock;
                                 if (settingLocked !== undefined) {
-                                    module.set.configValue(
-                                        {
-                                            key: 'regulatorsLdoSoftStartILimLvl',
-                                            value: item.value,
-                                        },
-                                        {
-                                            ...setConfigValueExtraArgs,
-                                            ...{ settingLocked },
-                                        },
-                                    );
+                                    module.set.configValue({
+                                        key: 'regulatorsLdoSoftStartILimLvl',
+                                        value: item.value,
+                                    });
                                 }
                             }}
                             selectedItem={
@@ -354,16 +318,10 @@ export default ({
                                     userOtp.settings.regulatorsLdoSoftStartTime
                                         ?.lock;
                                 if (settingLocked !== undefined) {
-                                    module.set.configValue(
-                                        {
-                                            key: 'regulatorsLdoSoftStartTime',
-                                            value: item.value,
-                                        },
-                                        {
-                                            ...setConfigValueExtraArgs,
-                                            ...{ settingLocked },
-                                        },
-                                    );
+                                    module.set.configValue({
+                                        key: 'regulatorsLdoSoftStartTime',
+                                        value: item.value,
+                                    });
                                 }
                             }}
                             selectedItem={
