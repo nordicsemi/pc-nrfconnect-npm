@@ -46,6 +46,7 @@ export default class Module implements UserOtpModule {
     constructor({
         dialogHandler,
         eventEmitter,
+        fetchCurrentState,
         offlineMode,
         sendCommand,
         shellParser,
@@ -59,7 +60,7 @@ export default class Module implements UserOtpModule {
         );
         this._callbacks = [];
         this._get = new UserOtpGet(eventEmitter, offlineMode, shellParser);
-        this._set = new UserOtpSet(eventEmitter);
+        this._set = new UserOtpSet(eventEmitter, fetchCurrentState);
     }
 
     get actions() {
