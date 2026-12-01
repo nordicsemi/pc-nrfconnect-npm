@@ -4,16 +4,15 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type NpmEventEmitter } from '../../pmicHelpers';
 import {
     type Ldo,
     type LdoExport,
     type LdoMode,
     type LdoOnOffControl,
-    type LdoSetExtraArgs,
     type LdoSoftStartCurrent,
     type LdoSoftStartTime,
     type LdoVOutSel,
+    type ModuleParams,
 } from '../../types';
 import { LdoGet } from './getters';
 import { onOffControlValuesForModeAndVOutSel } from './types';
@@ -24,27 +23,16 @@ export class LdoSet {
     private get: LdoGet;
 
     constructor(
-        private eventEmitter: NpmEventEmitter,
-        private sendCommand: (
-            command: string,
-            onSuccess?: (response: string, command: string) => void,
-            onError?: (response: string, command: string) => void,
-        ) => void,
-        private offlineMode: boolean,
-        private index: number,
+        private eventEmitter: ModuleParams['eventEmitter'],
+        private fetchCurrentState: ModuleParams['fetchCurrentState'],
+        private sendCommand: ModuleParams['sendCommand'],
+        private offlineMode: ModuleParams['offlineMode'],
+        private index: ModuleParams['index'],
     ) {
         this.get = new LdoGet(sendCommand, index);
     }
 
     async all(ldo: LdoExport) {
-        const extraArgs = {
-            currState: {
-                mode: ldo.mode,
-                onOffControl: ldo.onOffControl,
-                vOutSel: ldo.vOutSel,
-            },
-        };
-
         const promises = [
             this.activeDischarge(ldo.activeDischarge),
             this.enabled(ldo.enabled),
@@ -52,7 +40,7 @@ export class LdoSet {
         ];
 
         if (ldo.mode !== undefined) {
-            promises.push(this.mode(ldo.mode, extraArgs));
+            promises.push(this.mode(ldo.mode));
         }
         if (ldo.overcurrentProtection !== undefined) {
             promises.push(
@@ -69,10 +57,10 @@ export class LdoSet {
             promises.push(this.softStartCurrent(ldo.softStartCurrent));
         }
         if (ldo.vOutSel !== undefined) {
-            promises.push(this.vOutSel(ldo.vOutSel, extraArgs));
+            promises.push(this.vOutSel(ldo.vOutSel));
         }
         if (ldo.voltage !== undefined) {
-            promises.push(this.voltage(ldo.voltage, extraArgs));
+            promises.push(this.voltage(ldo.voltage));
         }
         if (ldo.weakPullDown !== undefined) {
             promises.push(this.weakPullDown(ldo.weakPullDown));
@@ -80,6 +68,8 @@ export class LdoSet {
 
         await Promise.allSettled(promises);
     }
+
+    fetchCurrentLdoState = () => this.fetchCurrentState().ldos[this.index];
 
     onOffControlNext = (
         index: number,
@@ -175,15 +165,16 @@ export class LdoSet {
                 .catch(reject);
         });
 
-    mode(mode: LdoMode, extraArgs?: LdoSetExtraArgs) {
+    mode(mode: LdoMode) {
+        const currentState = this.fetchCurrentLdoState();
         return new Promise<void>((resolve, reject) => {
             if (this.index === 1) {
                 resolve();
                 return; // Disabled for Load Switch 2
             }
 
-            const currOnOffControl = extraArgs?.currState.onOffControl;
-            const currVOutSel = extraArgs?.currState.vOutSel;
+            const currOnOffControl = currentState.onOffControl;
+            const currVOutSel = currentState.vOutSel;
             if (currOnOffControl === undefined || currVOutSel === undefined) {
                 reject();
                 return;
@@ -223,7 +214,8 @@ export class LdoSet {
         });
     }
 
-    voltage(voltage: number, extraArgs?: LdoSetExtraArgs) {
+    voltage(voltage: number) {
+        const currentState = this.fetchCurrentLdoState();
         const sendVoltageCommand = (index: number, value: number) =>
             new Promise<void>((resolve, reject) => {
                 this.sendCommand(
@@ -239,9 +231,9 @@ export class LdoSet {
                 return; // Disabled for Load Switch 2
             }
 
-            const currMode = extraArgs?.currState.mode;
-            const currOnOffControl = extraArgs?.currState.onOffControl;
-            const currVOutSel = extraArgs?.currState.vOutSel;
+            const currMode = currentState.mode;
+            const currOnOffControl = currentState.onOffControl;
+            const currVOutSel = currentState.vOutSel;
             if (
                 currMode === undefined ||
                 currOnOffControl === undefined ||
@@ -303,7 +295,8 @@ export class LdoSet {
         });
     }
 
-    enabled(enabled: boolean, extraArgs?: LdoSetExtraArgs) {
+    enabled(enabled: boolean) {
+        const currentState = this.fetchCurrentLdoState();
         const sendCommand = (index: number, value: boolean) =>
             new Promise<void>((resolve, reject) => {
                 this.sendCommand(
@@ -314,8 +307,8 @@ export class LdoSet {
             });
 
         return new Promise<void>((resolve, reject) => {
-            const currOnOffControl = extraArgs?.currState.onOffControl;
-            const currVOutSel = extraArgs?.currState.vOutSel;
+            const currOnOffControl = currentState.onOffControl;
+            const currVOutSel = currentState.vOutSel;
             if (currOnOffControl === undefined) {
                 reject();
                 return;
@@ -330,7 +323,7 @@ export class LdoSet {
                     {
                         enabled,
                         onOffControl: nextOnOffControl,
-                        vOutSel: nextVOutSel,
+                        ...(this.index === 0 ? { vOutSel: nextVOutSel } : {}),
                     },
                     this.index,
                 );
@@ -509,15 +502,21 @@ export class LdoSet {
         });
     }
 
-    vOutSel(vOutSel: LdoVOutSel, extraArgs?: LdoSetExtraArgs) {
+    vOutSel(vOutSel: LdoVOutSel) {
+        const currentState = this.fetchCurrentLdoState();
         return new Promise<void>((resolve, reject) => {
+            if (currentState === undefined) {
+                reject();
+                return;
+            }
+
             if (this.index === 1) {
                 resolve();
                 return; // Disabled for Load Switch 2
             }
 
-            const currMode = extraArgs?.currState.mode;
-            const currOnOffControl = extraArgs?.currState.onOffControl;
+            const currMode = currentState.mode;
+            const currOnOffControl = currentState.onOffControl;
             if (currMode === undefined || currOnOffControl === undefined) {
                 reject();
                 return;
