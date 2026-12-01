@@ -58,14 +58,6 @@ export default ({
         setInternalVLdo(ldo.voltage);
     }, [ldo.voltage]);
 
-    const ldoSetExtraArgs = {
-        currState: {
-            mode: ldo.mode,
-            onOffControl: ldo.onOffControl,
-            vOutSel: ldo.vOutSel,
-        },
-    };
-
     return ldo ? (
         <Card
             title={
@@ -78,9 +70,7 @@ export default ({
                         <Toggle
                             label="Enable"
                             isToggled={ldo.enabled}
-                            onToggle={value =>
-                                ldoModule.set.enabled(value, ldoSetExtraArgs)
-                            }
+                            onToggle={value => ldoModule.set.enabled(value)}
                             disabled={
                                 disabled || !ldo.onOffSoftwareControlEnabled
                             }
@@ -107,10 +97,7 @@ export default ({
                     disabled={disabled}
                     items={modeItems}
                     onSelect={i =>
-                        ldoModule.set.mode?.(
-                            i === 0 ? 'LDO' : 'Load_switch',
-                            ldoSetExtraArgs,
-                        )
+                        ldoModule.set.mode?.(i === 0 ? 'LDO' : 'Load_switch')
                     }
                     selectedItem={
                         ldo.mode === 'Load_switch' ? modeItems[1] : modeItems[0]
@@ -123,10 +110,7 @@ export default ({
                     disabled={disabled}
                     items={vOutSelItems}
                     onSelect={i =>
-                        ldoModule.set.vOutSel?.(
-                            i === 0 ? 'Software' : 'Vset',
-                            ldoSetExtraArgs,
-                        )
+                        ldoModule.set.vOutSel?.(i === 0 ? 'Software' : 'Vset')
                     }
                     selectedItem={
                         ldo.vOutSel === 'Software'
@@ -153,9 +137,7 @@ export default ({
                     range={ldoModule.ranges.voltage}
                     value={internalVLdo}
                     onChange={setInternalVLdo}
-                    onChangeComplete={value =>
-                        ldoModule.set.voltage?.(value, ldoSetExtraArgs)
-                    }
+                    onChangeComplete={value => ldoModule.set.voltage?.(value)}
                     showSlider
                 />
             )}
