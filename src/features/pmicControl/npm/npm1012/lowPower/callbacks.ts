@@ -105,9 +105,9 @@ export default (
                 const update: Partial<LowPowerConfig> = {};
 
                 const commaSeparated = parseColonBasedAnswer(res)
-                    .toLowerCase()
+                    ?.toLowerCase()
                     .split(',');
-                commaSeparated.forEach(value => {
+                commaSeparated?.forEach(value => {
                     switch (value) {
                         case 'hibernate_waiting':
                             update.vbusHibernateWaitingForChargeComplete = true;
