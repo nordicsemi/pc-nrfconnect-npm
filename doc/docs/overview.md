@@ -48,7 +48,7 @@ This side panel area contains the following buttons:
 | ------------------------ | ----------- |
 | **Export Configuration** | Export the PMIC configuration based on the nPM PowerUP application settings. You can save the configuration to an `.overlay` file for [use in the nRF Connect SDK](https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/app_dev/device_guides/pmic/npm1300.html#importing_an_overlay_from_the_npm_powerup_app) or to a JSON file for later use in nPM PowerUP.</br></br>You can also set the configuration before you select a device and export it to a file ([Offline Mode](#virtual-device-selection-and-offline-mode-actions)). |
 | **Load Configuration**   | Load the PMIC configuration from a JSON file and update all configurations accordingly.</br></br>You can also load a configuration before you select a device ([Offline Mode](#virtual-device-selection-and-offline-mode-actions)).  |
-| **Open Serial Terminal** | Open the [Serial Terminal app](https://docs.nordicsemi.com/bundle/nrf-connect-serial-terminal/page/index.html) application in a separate window. Make sure to first [install the application](). |
+| **Open Serial Terminal** | Open the [Serial Terminal app](https://docs.nordicsemi.com/bundle/nrf-connect-serial-terminal/page/index.html) application in a separate window. Make sure to first [install the application](https://docs.nordicsemi.com/bundle/nrf-connect-desktop/page/installing_apps.html). |
 | **Reset Device**         | Reset the PMIC device and the nPM Controller. The PMIC default device configuration is restored.  |
 | **Record Events**        | Record all terminal [log](https://docs.nordicsemi.com/bundle/swtools_docs/page/common_interface.html#log) events to CSV files in a selected directory.<br/>You can share these files with Nordic Semiconductor if you encounter issues.<br/><br/>Recording events is automatically started when you [profile a battery](profiling_battery.md). |
 
@@ -64,7 +64,7 @@ This side panel area lets you select the following options:
 | **Active Battery Model**         | Select the battery model you want to use for Fuel Gauge in nPM PowerUP.        |
 | **Add New Active Battery Model** | Select a battery from selected vendors that has been profiled by Nordic Semiconductor or your own custom battery model, added with the **Profile Battery** feature and saved in the [**Profiles**](#npm1300-and-npm1304-profiles-tab) tab.        |
 | **Profile Battery**              | **This option is only available for nPM1300 and nPM1304 devices.**<br/><br/>Create your own, custom battery profile, and collect the data. The results are then saved in the [**Profiles**](#npm1300-and-npm1304-profiles-tab) tab and added to the **Add New Active Battery Model** drop-down menu. You can also configure the battery health tracking options in the [**Fuel Gauge**](#npm1300-and-npm1304-fuel-gauge-tab) tab.</br></br>Clicking the button opens a window where you can select several options for the battery profiling:<br/>![Profile Battery test configuration](./screenshots/battery_profiling.PNG "Profile Battery test configuration")<br/>See the tooltips for more information about each of the options.</br></br>To perform the battery profiling with the nPM1300 EK, you need the nPM Fuel Gauge Board. See [Profiling a battery with nPM PowerUP](profiling_battery.md) for more information. |
-| **Active Battery Health Profile** | **This option is only available for nPM1300 and nPM1304 devices.**<br/><br/>Save the battery health state of the fuel gauge algorithm, or overwrite it with a previously saved state.<br/><br/>The battery health profile is a state linked to each battery model stored on the EK. Each time the active battery model is changed, the battery health profile also changes. If a new battery is profiled and loaded as a new model to the device and then selected, a new battery health state is initialized for that model. |
+| **Active Battery Health Profile** | **This option is only available for nPM1300 and nPM1304 devices.**<br/><br/>Save the battery health state of the fuel gauge algorithm, or overwrite it with a previously saved state. Use **Save Battery Health Profile** to save the state to a file and **Load Battery Health Profile** to replace the stored state with data from a file.<br/><br/>The battery health profile is a state linked to each battery model stored on the EK. Each time the active battery model is changed, the battery health profile also changes. If a new battery is profiled and loaded as a new model to the device and then selected, a new battery health state is initialized for that model. |
 
 ### nPM2100: Power Source
 
@@ -104,7 +104,7 @@ The **Dashboard** tab provides a quick look overview of the major PMIC settings 
 
 You can use the options in the **Charger** tab to control and monitor the charging settings and status of the PMIC device.
 
-![Charger tab view for nPM1300](./screenshots/npm_charger_tab_npm1300.PNG "Charger tab view for nPM1300")
+![Charger tab view for nPM1300](./screenshots/npm_charger_tab_npm1300.png "Charger tab view for nPM1300")
 
 !!! info "Tip"
       Check the battery datasheet for the termination voltage and current limit values that you can set for your battery.
@@ -129,13 +129,13 @@ The **LDO Soft Start** mode limits how quickly the LDO output current ramps up w
 !!! note "Note"
     LDO Soft Start is only available on PMICs that support it. The app reads the PMIC revision when the device is connected. For **nPM1304**, support starts at hardware rev. 1.1. On older nPM1304 revisions, the **Soft Start Current** control is disabled in LDO mode.
 
-## GPIOs tab
+## GPIOs & LEDs tab
 
-You can use the options in the **GPIOs** tab to configure the GPIO and LED pins available on the PMIC device.
+You can use the options in the **GPIOs & LEDs** tab to configure the GPIO and LED pins available on the PMIC device.
 
 ## System Features tab
 
-You can use the options in the **System Features** tab to configure **Reset control**, **Low Power control**, and **Timer**.
+You can use the options in the **System Features** tab to configure **Reset Control**, **Low Power Control**, and **Timer**.
 Some devices also allow you to configure **Power Failure** and **Vbus input current limiter**.
 
 ## nPM1300 and nPM1304: Profiles tab
