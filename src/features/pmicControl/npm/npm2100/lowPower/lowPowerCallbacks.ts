@@ -34,12 +34,16 @@ export default (
                     undefined,
                     toValueRegex(timeToActiveValues),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<LowPowerConfig>(
                         'onLowPowerUpdate',
                         {
                             timeToActive: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 timeToActiveValues,
                             ) as TimeToActive,
                         },
