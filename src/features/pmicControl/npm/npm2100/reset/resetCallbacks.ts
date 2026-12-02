@@ -67,12 +67,16 @@ export default (
                         ),
                     ),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<ResetConfig>(
                         'onResetUpdate',
                         {
                             longPressResetPinSel: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 Object.values(npm2100ResetPinSelection),
                             ) as npm2100ResetPinSelection,
                         },
@@ -91,13 +95,16 @@ export default (
                     undefined,
                     toValueRegexString(npm2100LongPressResetDebounceValues),
                 ),
-                res => {
-                    // const result = parseColonBasedAnswer(res);
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<ResetConfig>(
                         'onResetUpdate',
                         {
                             longPressResetDebounce: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 npm2100LongPressResetDebounceValues,
                             ) as npm2100LongPressResetDebounce,
                         },
@@ -120,7 +127,7 @@ export default (
                 res => {
                     const data = parseColonBasedAnswer(res);
 
-                    const matches = data.match(resetReasonPattern);
+                    const matches = data?.match(resetReasonPattern);
 
                     // Valid message
                     if (matches?.groups) {
