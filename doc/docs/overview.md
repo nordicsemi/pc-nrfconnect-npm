@@ -104,6 +104,8 @@ The **Dashboard** tab provides a quick look overview of the major PMIC settings 
 
 You can use the options in the **Charger** tab to control and monitor the charging settings and status of the PMIC device.
 
+![Charger tab view for nPM1300](./screenshots/npm_charger_tab_npm1300.PNG "Charger tab view for nPM1300")
+
 !!! info "Tip"
       Check the battery datasheet for the termination voltage and current limit values that you can set for your battery.
 
