@@ -566,12 +566,12 @@ export default abstract class BaseNpmDevice {
                         '[0-9]+ [0-9]+',
                     ),
                     res => {
-                        const results = parseColonBasedAnswer(res).split(',');
+                        const results = parseColonBasedAnswer(res)?.split(',');
                         const settings: AdcSampleSettings = {
                             samplingRate: 1000,
                             reportRate: 2000,
                         };
-                        results.forEach(result => {
+                        results?.forEach(result => {
                             const pair = result.trim().split('=');
                             if (pair.length === 2) {
                                 switch (pair[0]) {
