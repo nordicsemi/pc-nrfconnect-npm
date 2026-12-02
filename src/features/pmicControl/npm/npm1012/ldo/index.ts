@@ -45,10 +45,10 @@ const ldoDefaults = (index: number): Ldo => {
 
     return {
         ...common,
-        mode: 'Load_switch',
+        mode: 'LDO',
         softStartCurrent: '20mA/25mA',
         softStartCurrentUILabel: 'Soft Start Current Limit (LDO / Load Switch)',
-        vOutSel: 'Vset',
+        vOutSel: 'Software',
         voltage: voltageRange.min,
         weakPullDown: false,
     };
