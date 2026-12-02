@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type GPIOLEDDrv, type ModuleParams } from '../../types';
 import {
-    parseIntFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    parseToNumber,
+    toRegex,
+} from '../../pmicHelpers';
+import { type GPIOLEDDrv, type ModuleParams } from '../../types';
 import {
     gpioDriveKeys,
     gpioModeInputKeys,
@@ -33,12 +36,9 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio led duty (get|set) ${index}`,
-            msg => {
-                const value = parseIntFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('npm1012 gpio led duty', true, index),
+            res => {
+                const value = parseToNumber(res);
                 eventEmitter.emitPartialEvent<GPIOLEDDrv>(
                     'onGpioLedDrvUpdate',
                     {
@@ -48,35 +48,31 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio debounce (get|set) ${index}`,
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('npm1012 gpio debounce', true, index, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<GPIOLEDDrv>(
                     'onGpioLedDrvUpdate',
                     {
-                        gpioDebounce: value,
+                        gpioDebounce: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio drive (get|set) ${index}`,
+            toRegex('npm1012 gpio drive', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = gpioDriveKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -89,20 +85,20 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio function (get|set) ${index}`,
+            toRegex('npm1012 gpio function', true, index, '(\\w+)'),
             res => {
-                const mode = parseValueFromCmdReply(res);
+                const mode = parseColonBasedAnswer(res)?.toLowerCase();
                 const gpioModeInput = gpioModeInputKeys.find(
-                    item => item === mode,
+                    item => item.toLowerCase() === mode,
                 );
                 const gpioModeOutput = gpioModeOutputKeys.find(
-                    item => item === mode,
+                    item => item.toLowerCase() === mode,
                 );
 
                 let update: Partial<GPIOLEDDrv> = {};
@@ -130,35 +126,31 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio opendrain (get|set) ${index}`,
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('npm1012 gpio opendrain', true, index, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<GPIOLEDDrv>(
                     'onGpioLedDrvUpdate',
                     {
-                        gpioOpenDrain: value,
+                        gpioOpenDrain: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio polarity (get|set) ${index}`,
+            toRegex('npm1012 gpio polarity', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = gpioPolarityKeys.find(
                     v => v.toLowerCase() === res,
                 );
@@ -173,15 +165,15 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio pull (get|set) ${index}`,
+            toRegex('npm1012 gpio pull', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = gpioPullKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -194,16 +186,15 @@ export default (
                     index,
                 );
             },
-
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio led drive (get|set) ${index}`,
+            toRegex('npm1012 gpio led drive', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = ledDriveKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -216,15 +207,15 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 gpio led mode (get|set) ${index}`,
+            toRegex('npm1012 gpio led mode', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = ledModeKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -237,7 +228,7 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
