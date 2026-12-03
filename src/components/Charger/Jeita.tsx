@@ -596,13 +596,7 @@ const AdvancedChargingProfile = ({
                 range={chargerModule.ranges.current}
                 value={internalIChgCool}
                 onChange={setInternalIChgCool}
-                onChangeComplete={v =>
-                    chargerModule.set.iChgCool?.(
-                        v,
-                        charger.iChgDouble,
-                        charger.enabled,
-                    )
-                }
+                onChangeComplete={v => chargerModule.set.iChgCool?.(v)}
                 showSlider
             />
             <NumberInput
@@ -636,13 +630,7 @@ const AdvancedChargingProfile = ({
                 range={chargerModule.ranges.current}
                 value={internalIChgWarm}
                 onChange={setInternalIChgWarm}
-                onChangeComplete={v =>
-                    chargerModule.set.iChgWarm?.(
-                        v,
-                        charger.iChgDouble,
-                        charger.enabled,
-                    )
-                }
+                onChangeComplete={v => chargerModule.set.iChgWarm?.(v)}
                 showSlider
             />
             <NumberInput
