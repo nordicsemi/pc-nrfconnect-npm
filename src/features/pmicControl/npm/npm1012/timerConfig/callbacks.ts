@@ -15,7 +15,8 @@ import {
     parseToFloat,
     toRegex,
 } from '../../pmicHelpers';
-import { type TimerConfig, type TimerMode } from '../../types';
+import { type TimerConfig } from '../../types';
+import { modeKeys } from './types';
 
 export default (
     shellParser: ShellParser | undefined,
@@ -45,11 +46,16 @@ export default (
     callbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 timer mode', true, undefined, '(\\w+)'),
-            res => {
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = modeKeys.find(v => v.toLowerCase() === res);
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<TimerConfig>(
                     'onTimerConfigUpdate',
                     {
-                        mode: parseColonBasedAnswer(res) as TimerMode,
+                        mode: value,
                     },
                 );
             },
