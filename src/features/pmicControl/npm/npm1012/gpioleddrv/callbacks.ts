@@ -114,7 +114,7 @@ export default (
                         gpioState: 'Output',
                         state: 'GPIO',
                     };
-                } else if (mode === 'LED') {
+                } else if (mode === 'led') {
                     update = {
                         state: 'LED',
                     };
