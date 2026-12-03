@@ -9,16 +9,17 @@ import { type Range } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import {
     type Ldo,
     type LdoExport,
-    type LdoMode,
     type LdoModule,
-    type LdoOnOffControl,
-    type LdoVOutSel,
     type ModuleParams,
 } from '../../types';
 import ldoCallbacks from './callbacks';
 import { LdoGet } from './getters';
 import { LdoSet } from './setters';
-import { onOffControlValues } from './types';
+import {
+    onOffControlValuesForModeAndVOutSel,
+    softStartILimKVForIndex,
+    softStartTimeKVForIndex,
+} from './types';
 
 const ldoDefaults = (index: number): Ldo => {
     const common: Ldo = {
@@ -30,19 +31,24 @@ const ldoDefaults = (index: number): Ldo => {
         onOffSoftwareControlEnabled: true,
         overcurrentProtection: false,
         softStart: true,
-        softStartCurrent: 20,
-        softStartTime: 4.5,
+        softStartTime: '4.5ms',
     };
 
     // Load Switch 2
     if (index === 1) {
-        return { ...common, cardLabel: 'Load Switch 2' };
+        return {
+            ...common,
+            cardLabel: 'Load Switch 2',
+            softStartCurrent: '10mA',
+        };
     }
 
     return {
         ...common,
-        mode: 'Load_switch',
-        vOutSel: 'Vset',
+        mode: 'LDO',
+        softStartCurrent: '20mA/25mA',
+        softStartCurrentUILabel: 'Soft Start Current Limit (LDO / Load Switch)',
+        vOutSel: 'Software',
         voltage: voltageRange.min,
         weakPullDown: false,
     };
@@ -69,9 +75,6 @@ const voltageRange: Range = {
     step: 0.05,
 };
 
-const softStartCurrentValues = [10, 20, 35, 50] as readonly number[];
-const softStartTimeValues = [1.5, 4.5, 7.5, 10.5] as readonly number[];
-
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable class-methods-use-this */
 
@@ -80,17 +83,27 @@ export default class Module implements LdoModule {
     private _get: LdoGet;
     private _set: LdoSet;
     private _callbacks: (() => void)[];
+    private fetchCurrentState: ModuleParams['fetchCurrentState'];
+
     constructor({
-        index,
-        sendCommand,
         eventEmitter,
+        fetchCurrentState,
+        index,
         offlineMode,
+        sendCommand,
         shellParser,
     }: ModuleParams) {
         this.index = index;
         this._get = new LdoGet(sendCommand, index);
-        this._set = new LdoSet(eventEmitter, sendCommand, offlineMode, index);
+        this._set = new LdoSet(
+            eventEmitter,
+            fetchCurrentState,
+            sendCommand,
+            offlineMode,
+            index,
+        );
         this._callbacks = ldoCallbacks(shellParser, eventEmitter, index);
+        this.fetchCurrentState = fetchCurrentState;
     }
 
     get get() {
@@ -105,55 +118,30 @@ export default class Module implements LdoModule {
         return this._callbacks;
     }
 
-    get values(): LdoModule['values'] {
-        const onOffControlValueForUI = (
-            mode?: LdoMode,
-            vOutSel?: LdoVOutSel,
-        ) => {
-            const valuesWithoutSoftware = onOffControlValues.filter(
-                value => value !== 'Software',
-            );
-            const valuesWithoutSoftwareOrVset = onOffControlValues.filter(
-                value => value !== 'Software' && value !== 'VSET',
-            );
-            const valuesWithoutVset = onOffControlValues.filter(
-                value => value !== 'VSET',
-            );
-
-            let values: LdoOnOffControl[] = [];
-
-            // Filter out 'Software' and/or 'VSET' option
-            if (this.index === 1) {
-                values = valuesWithoutVset; // Load Switch 2
-            } else if (mode === 'Load_switch' && vOutSel === 'Vset') {
-                values = valuesWithoutSoftwareOrVset;
-            } else if (vOutSel === 'Software') {
-                values = valuesWithoutVset;
-            } else if (vOutSel === 'Vset') {
-                values = valuesWithoutSoftware;
-            }
-
-            return values.map(val => ({
+    get values() {
+        const currentLdoState = this.fetchCurrentState().ldos[this.index];
+        return {
+            onOffControl: onOffControlValuesForModeAndVOutSel(
+                this.index,
+                currentLdoState.mode,
+                currentLdoState.vOutSel,
+            ).map(val => ({
                 label: val,
                 value: val,
-            }));
-        };
-
-        return {
-            onOffControl: onOffControlValueForUI,
-            softStartCurrent: () =>
-                softStartCurrentValues.map(val => ({
-                    label: `${val} mA`,
-                    value: val,
-                })),
-            softStartTime: softStartTimeValues.map(val => ({
-                label: `${val} ms`,
-                value: val,
             })),
+            softStartCurrent: softStartILimKVForIndex(this.index).map(
+                ([key, val]) => ({ label: val, value: key }),
+            ),
+            softStartTime: softStartTimeKVForIndex(this.index).map(
+                ([key, val]) => ({
+                    label: val,
+                    value: key,
+                }),
+            ),
         };
     }
 
-    get ranges(): LdoModule['ranges'] {
+    get ranges() {
         return {
             voltage: voltageRange,
         };

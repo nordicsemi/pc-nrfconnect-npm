@@ -22,17 +22,9 @@ describe('PMIC 1012 - Setters Online tests', () => {
         test('Set setChargerVTerm', async () => {
             await pmic.chargerModule?.set.vTerm(3.55);
 
-            // Expect charger to be turned off before changing the voltage
-            expect(mockEnqueueRequest).toBeCalledTimes(2);
+            expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
                 'npm1012 charger voltage termination set 3.55',
                 expect.anything(),
                 undefined,
@@ -43,20 +35,49 @@ describe('PMIC 1012 - Setters Online tests', () => {
             expect(mockOnChargerUpdate).toBeCalledTimes(1);
         });
 
-        test('Set setChargerIChg', async () => {
+        test('Set setChargerIChg - iChg=1.5', async () => {
             await pmic.chargerModule?.set.iChg(1.5);
 
-            expect(mockEnqueueRequest).toBeCalledTimes(2);
+            expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
+                'npm1012 charger current charge set 1.5',
+                expect.anything(),
+                undefined,
+                true,
+            );
+
+            expect(mockOnChargerUpdate).toBeCalledTimes(1);
+        });
+
+        test('Set setChargerIChg - iChg=150', async () => {
+            await pmic.chargerModule?.set.iChg(150);
+
+            expect(mockEnqueueRequest).toBeCalledTimes(4);
+            expect(mockEnqueueRequest).nthCalledWith(
+                1,
+                'npm1012 charger current isetdouble set on',
                 expect.anything(),
                 undefined,
                 true,
             );
             expect(mockEnqueueRequest).nthCalledWith(
                 2,
-                'npm1012 charger current charge set 1.5',
+                'npm1012 charger current charge set 150',
+                expect.anything(),
+                undefined,
+                true,
+            );
+            expect(mockEnqueueRequest).nthCalledWith(
+                3,
+                'npm1012 charger current charge_cool get',
+                expect.anything(),
+                undefined,
+                true,
+            );
+            expect(mockEnqueueRequest).nthCalledWith(
+                4,
+                'npm1012 charger current charge_warm get',
                 expect.anything(),
                 undefined,
                 true,
@@ -80,19 +101,11 @@ describe('PMIC 1012 - Setters Online tests', () => {
         });
 
         test('Set setChargerITerm', async () => {
-            await pmic.chargerModule?.set.iTerm(3.125);
+            await pmic.chargerModule?.set.iTerm('3.125%');
 
-            // Expect charger to be turned off before changing the voltage
-            expect(mockEnqueueRequest).toBeCalledTimes(2);
+            expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
                 'npm1012 charger current termination set 3.125%',
                 expect.anything(),
                 undefined,
@@ -235,7 +248,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             await pmic.chargerModule?.set.vTermCool?.(3.55);
 
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 charger voltage termination_cool set 3.55`,
+                'npm1012 charger voltage termination_cool set 3.55',
                 expect.anything(),
                 undefined,
                 true,
@@ -248,7 +261,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             await pmic.chargerModule?.set.vTermWarm?.(3.55);
 
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 charger voltage termination_warm set 3.55`,
+                'npm1012 charger voltage termination_warm set 3.55',
                 expect.anything(),
                 undefined,
                 true,
@@ -272,10 +285,10 @@ describe('PMIC 1012 - Setters Online tests', () => {
                 pmic.chargerModule?.set.vTerm(3.55),
             ).rejects.toBeUndefined();
 
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
+            expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
+                'npm1012 charger voltage termination set 3.55',
                 expect.anything(),
                 undefined,
                 true,
@@ -284,50 +297,6 @@ describe('PMIC 1012 - Setters Online tests', () => {
             // Request update on error
             expect(mockEnqueueRequest).nthCalledWith(
                 2,
-                'npm1012 charger enable get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                3,
-                'npm1012 charger voltage termination get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockOnChargerUpdate).toBeCalledTimes(1);
-        });
-
-        test('Set setChargerVTerm onError case 2 - Fail on second command', async () => {
-            mockEnqueueRequest.mockImplementationOnce(
-                helpers.registerCommandCallbackSuccess,
-            );
-
-            await expect(
-                pmic.chargerModule?.set.vTerm(3.55),
-            ).rejects.toBeUndefined();
-
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
-            expect(mockEnqueueRequest).nthCalledWith(
-                1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
-                'npm1012 charger voltage termination set 3.55',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            // Request update on error from the second command
-            expect(mockEnqueueRequest).nthCalledWith(
-                3,
                 'npm1012 charger voltage termination get',
                 expect.anything(),
                 undefined,
@@ -342,61 +311,38 @@ describe('PMIC 1012 - Setters Online tests', () => {
                 pmic.chargerModule?.set.iChg(1.5),
             ).rejects.toBeUndefined();
 
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
+            expect(mockEnqueueRequest).toBeCalledTimes(5);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
-                'npm1012 charger enable get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                3,
-                `npm1012 charger current charge get`,
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockOnChargerUpdate).toBeCalledTimes(1);
-        });
-
-        test('Set setChargerIChg onError case 2 - Fail on second command', async () => {
-            mockEnqueueRequest.mockImplementationOnce(
-                helpers.registerCommandCallbackSuccess,
-            );
-
-            await expect(
-                pmic.chargerModule?.set.iChg(1.5),
-            ).rejects.toBeUndefined();
-
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
-            expect(mockEnqueueRequest).nthCalledWith(
-                1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
                 'npm1012 charger current charge set 1.5',
                 expect.anything(),
                 undefined,
                 true,
             );
-
+            expect(mockEnqueueRequest).nthCalledWith(
+                2,
+                'npm1012 charger current isetdouble get',
+                expect.anything(),
+                undefined,
+                true,
+            );
             expect(mockEnqueueRequest).nthCalledWith(
                 3,
                 'npm1012 charger current charge get',
+                expect.anything(),
+                undefined,
+                true,
+            );
+            expect(mockEnqueueRequest).nthCalledWith(
+                4,
+                'npm1012 charger current charge_cool get',
+                expect.anything(),
+                undefined,
+                true,
+            );
+            expect(mockEnqueueRequest).nthCalledWith(
+                5,
+                'npm1012 charger current charge_warm get',
                 expect.anything(),
                 undefined,
                 true,
@@ -410,51 +356,9 @@ describe('PMIC 1012 - Setters Online tests', () => {
                 pmic.chargerModule?.set.vTrickleFast(2.5),
             ).rejects.toBeUndefined();
 
+            expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
-                'npm1012 charger enable get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                3,
-                'npm1012 charger voltage trickle get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockOnChargerUpdate).toBeCalledTimes(0);
-        });
-
-        test('Set setChargerVTrickleFast onError case 2 - Fail immediately', async () => {
-            mockEnqueueRequest.mockImplementationOnce(
-                helpers.registerCommandCallbackSuccess,
-            );
-
-            await expect(
-                pmic.chargerModule?.set.vTrickleFast(2.5),
-            ).rejects.toBeUndefined();
-
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
-            expect(mockEnqueueRequest).nthCalledWith(
-                1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
                 'npm1012 charger voltage trickle set 2.5',
                 expect.anything(),
                 undefined,
@@ -462,7 +366,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             );
 
             expect(mockEnqueueRequest).nthCalledWith(
-                3,
+                2,
                 'npm1012 charger voltage trickle get',
                 expect.anything(),
                 undefined,
@@ -472,65 +376,21 @@ describe('PMIC 1012 - Setters Online tests', () => {
             expect(mockOnChargerUpdate).toBeCalledTimes(0);
         });
 
-        test('Set setChargerITerm  onError case 1 - Fail immediately', async () => {
+        test('Set setChargerITerm onError case 1 - Fail immediately', async () => {
             await expect(
-                pmic.chargerModule?.set.iTerm(3.125),
+                pmic.chargerModule?.set.iTerm('3.125%'),
             ).rejects.toBeUndefined();
 
+            expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            // Refresh data due to error
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
-                'npm1012 charger enable get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                3,
-                'npm1012 charger current termination get',
-                expect.anything(),
-                undefined,
-                true,
-            );
-
-            expect(mockOnChargerUpdate).toBeCalledTimes(0);
-        });
-
-        test('Set setChargerITerm  onError case 2 - Fail immediately', async () => {
-            mockEnqueueRequest.mockImplementationOnce(
-                helpers.registerCommandCallbackSuccess,
-            );
-
-            await expect(
-                pmic.chargerModule?.set.iTerm(3.125),
-            ).rejects.toBeUndefined();
-
-            expect(mockEnqueueRequest).toBeCalledTimes(3);
-            expect(mockEnqueueRequest).nthCalledWith(
-                1,
-                'npm1012 charger enable set off',
-                expect.anything(),
-                undefined,
-                true,
-            );
-            expect(mockEnqueueRequest).nthCalledWith(
-                2,
                 'npm1012 charger current termination set 3.125%',
                 expect.anything(),
                 undefined,
                 true,
             );
-
             expect(mockEnqueueRequest).nthCalledWith(
-                3,
+                2,
                 'npm1012 charger current termination get',
                 expect.anything(),
                 undefined,
@@ -632,7 +492,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                `npm1012 charger dietemp reduce set 90`,
+                'npm1012 charger dietemp reduce set 90',
                 expect.anything(),
                 undefined,
                 true,
@@ -657,7 +517,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                `npm1012 charger dietemp resume set 90`,
+                'npm1012 charger dietemp resume set 90',
                 expect.anything(),
                 undefined,
                 true,
@@ -682,7 +542,7 @@ describe('PMIC 1012 - Setters Online tests', () => {
             expect(mockEnqueueRequest).toBeCalledTimes(2);
             expect(mockEnqueueRequest).nthCalledWith(
                 1,
-                `npm1012 charger ntc cold set -20`,
+                'npm1012 charger ntc cold set -20',
                 expect.anything(),
                 undefined,
                 true,

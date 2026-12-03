@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 import React from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useStore } from 'react-redux';
 import {
     DeviceSelector,
     type DeviceSetupConfig,
@@ -15,6 +15,7 @@ import { type DeviceTraits } from '@nordicsemiconductor/pc-nrfconnect-shared/nrf
 import path from 'path';
 
 import { closeDevice, openDevice } from '../actions/deviceActions';
+import { type RootState } from '../appReducer';
 import {
     npm1012DeviceSetup,
     npm1300DeviceSetup,
@@ -43,6 +44,8 @@ import {
     isNpm2100SerialRecoverMode,
 } from '../features/pmicControl/npm/pmicHelpers';
 import {
+    getPmicControlState,
+    type PmicControlState,
     setNpmDevice,
     stopEventRecording,
 } from '../features/pmicControl/pmicControlSlice';
@@ -58,47 +61,75 @@ const deviceListing: DeviceTraits = {
     serialPorts: true,
 };
 
-const deviceSetupConfig: DeviceSetupConfig = {
+const deviceSetupConfig = (
+    fetchCurrentState: () => PmicControlState,
+): DeviceSetupConfig => ({
     deviceSetups: [
-        npm1012DeviceSetup({
-            key: 'nPM1012',
-            description: '',
-            hex: getAppFile(
-                path.join('fw', `app_signed_nPM1012_${npm1012FWVersion}.hex`),
-            ),
-        }),
-        npm1300DeviceSetup({
-            key: 'nPM1300',
-            description: '',
-            hex: getAppFile(
-                path.join('fw', `app_signed_nPM1300_${npm1300FWVersion}.hex`),
-            ),
-        }),
-        npm1304DeviceSetup({
-            key: 'nPM1304',
-            description: '',
-            hex: getAppFile(
-                path.join('fw', `app_signed_nPM1304_${npm1304FWVersion}.hex`),
-            ),
-        }),
-        npm2100DeviceSetup({
-            key: 'nPM2100',
-            description: '',
-            hex: getAppFile(
-                path.join('fw', `app_signed_nPM2100_${npm2100FWVersion}.hex`),
-            ),
-        }),
+        npm1012DeviceSetup(
+            {
+                key: 'nPM1012',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM1012_${npm1012FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
+        npm1300DeviceSetup(
+            {
+                key: 'nPM1300',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM1300_${npm1300FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
+        npm1304DeviceSetup(
+            {
+                key: 'nPM1304',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM1304_${npm1304FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
+        npm2100DeviceSetup(
+            {
+                key: 'nPM2100',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM2100_${npm2100FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
     ],
     confirmMessage:
         'Programming required. The nPM EK firmware version does not match the required firmware version.',
-};
+});
 
 export default () => {
     const dispatch = useDispatch();
+    const store = useStore<RootState>();
+    const fetchCurrentState = () => getPmicControlState(store.getState());
 
     return (
         <DeviceSelector
-            deviceSetupConfig={deviceSetupConfig}
+            deviceSetupConfig={deviceSetupConfig(fetchCurrentState)}
             deviceListing={deviceListing}
             onDeviceConnected={device =>
                 logger.info(`Device Connected SN:${device.serialNumber}`)
@@ -141,8 +172,11 @@ export default () => {
                 if (device === 'nPM1300') {
                     dispatch(
                         setNpmDevice(
-                            new Npm1300(undefined, pmicDialog =>
-                                dispatch(dialogHandler(pmicDialog)),
+                            new Npm1300(
+                                undefined,
+                                pmicDialog =>
+                                    dispatch(dialogHandler(pmicDialog)),
+                                fetchCurrentState,
                             ),
                         ),
                     );
@@ -153,6 +187,7 @@ export default () => {
                                 undefined,
                                 pmicDialog =>
                                     dispatch(dialogHandler(pmicDialog)),
+                                fetchCurrentState,
                                 undefined,
                                 1.1,
                             ),
@@ -161,8 +196,11 @@ export default () => {
                 } else if (device === 'nPM2100') {
                     dispatch(
                         setNpmDevice(
-                            new Npm2100(undefined, pmicDialog =>
-                                dispatch(dialogHandler(pmicDialog)),
+                            new Npm2100(
+                                undefined,
+                                pmicDialog =>
+                                    dispatch(dialogHandler(pmicDialog)),
+                                fetchCurrentState,
                             ),
                         ),
                     );

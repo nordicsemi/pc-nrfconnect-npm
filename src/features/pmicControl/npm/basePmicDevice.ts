@@ -10,6 +10,7 @@ import {
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import { type RootState } from '../../../appReducer';
+import { type PmicControlState } from '../pmicControlSlice';
 import {
     MAX_TIMESTAMP,
     noop,
@@ -71,6 +72,9 @@ import {
     type TimerConfigModule,
     type UsbCurrentLimiterModule,
     type USBPower,
+    type UserOtp,
+    type UserOtpConfigSettingUpdatePayload,
+    type UserOtpModule,
 } from './types';
 
 /* eslint-disable no-underscore-dangle */
@@ -311,6 +315,18 @@ export default abstract class BaseNpmDevice {
         this.#onBoardLoadModule = onBoardLoadModule;
     }
 
+    #userOtpModule?: UserOtpModule;
+    get userOtpModule() {
+        return this.#userOtpModule;
+    }
+
+    protected set userOtpModule(userOtpModule: UserOtpModule | undefined) {
+        if (userOtpModule) {
+            this.releaseAll.push(...userOtpModule.callbacks);
+        }
+        this.#userOtpModule = userOtpModule;
+    }
+
     private initPeripherals() {
         const args: ModuleParams = {
             index: 0,
@@ -321,6 +337,7 @@ export default abstract class BaseNpmDevice {
             dialogHandler: this.dialogHandler,
             npmDevice: this,
             pmicRevision: this.pmicRevision,
+            fetchCurrentState: this.fetchCurrentState.bind(this),
         };
         if (this.peripherals.ChargerModule) {
             this.chargerModule = new this.peripherals.ChargerModule({
@@ -448,6 +465,12 @@ export default abstract class BaseNpmDevice {
                 ...args,
             });
         }
+
+        if (this.peripherals.UserOtpModule) {
+            this.#userOtpModule = new this.peripherals.UserOtpModule({
+                ...args,
+            });
+        }
     }
 
     protected _batteryProfiler?: BatteryProfiler;
@@ -466,6 +489,7 @@ export default abstract class BaseNpmDevice {
         protected readonly peripherals: NpmPeripherals,
         readonly batteryConnectedVoltageThreshold: number,
         private readonly _supportedErrorLogs: SupportedErrorLogs,
+        protected fetchCurrentState: () => PmicControlState,
         protected hardwareVersion?: string,
         readonly pmicRevision?: number,
     ) {
@@ -542,12 +566,12 @@ export default abstract class BaseNpmDevice {
                         '[0-9]+ [0-9]+',
                     ),
                     res => {
-                        const results = parseColonBasedAnswer(res).split(',');
+                        const results = parseColonBasedAnswer(res)?.split(',');
                         const settings: AdcSampleSettings = {
                             samplingRate: 1000,
                             reportRate: 2000,
                         };
-                        results.forEach(result => {
+                        results?.forEach(result => {
                             const pair = result.trim().split('=');
                             if (pair.length === 2) {
                                 switch (pair[0]) {
@@ -612,6 +636,8 @@ export default abstract class BaseNpmDevice {
         this.resetModule?.get.all();
         this.sysRegModule?.get.all();
         this.fuelGaugeModule?.get.all();
+
+        this.userOtpModule?.actions.read();
     }
 
     protected sendCommand(
@@ -867,6 +893,25 @@ export default abstract class BaseNpmDevice {
         return this.setupHandler<Partial<ErrorLogs>, true>('onErrorLogs')(
             handler,
         );
+    }
+
+    onUserOtpUpdate(
+        handler: (payload: Partial<UserOtp>, error: string) => void,
+    ) {
+        return this.setupHandler<Partial<UserOtp>, true>('onUserOtpUpdate')(
+            handler,
+        );
+    }
+
+    onUserOtpConfigSettingUpdate(
+        handler: (
+            payload: UserOtpConfigSettingUpdatePayload,
+            error: string,
+        ) => void,
+    ) {
+        return this.setupHandler<UserOtpConfigSettingUpdatePayload, true>(
+            'onUserOtpConfigSettingUpdate',
+        )(handler);
     }
 
     clearErrorLogs(errorOnly?: boolean) {

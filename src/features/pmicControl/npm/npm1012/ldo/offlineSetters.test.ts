@@ -23,13 +23,14 @@ describe('PMIC 1012 - Setters Offline tests', () => {
             return;
         }
 
-        expect(mockOnLdoUpdate).toBeCalledTimes(2);
+        expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).nthCalledWith(1, {
-            data: { voltage: 1.2 },
-            index,
-        });
-        expect(mockOnLdoUpdate).nthCalledWith(2, {
-            data: { mode: 'LDO', vOutSel: 'Software' },
+            data: {
+                mode: 'LDO',
+                onOffControl: 'Software',
+                vOutSel: 'Software',
+                voltage: 1.2,
+            },
             index,
         });
     });
@@ -37,15 +38,13 @@ describe('PMIC 1012 - Setters Offline tests', () => {
     test.each(PMIC_1012_LDOS)('Set ldoEnabled index: %p', async index => {
         await pmic.ldoModule[index].set.enabled(false);
 
-        // // Disabled for Load Switch 2
-        // if (index === 1) {
-        //     expect(mockOnLdoUpdate).toBeCalledTimes(0);
-        //     return;
-        // }
-
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).toBeCalledWith({
-            data: { enabled: false },
+            data: {
+                enabled: false,
+                onOffControl: 'Software',
+                ...(index === 0 ? { vOutSel: 'Software' } : {}),
+            },
             index,
         });
     });
@@ -63,26 +62,22 @@ describe('PMIC 1012 - Setters Offline tests', () => {
     test.each(PMIC_1012_LDOS)(
         'Set ldoSoftStartCurrentLimit index: %p',
         async index => {
-            await pmic.ldoModule[index].set.softStartCurrent?.(10, 'LDO');
-            await pmic.ldoModule[index].set.softStartCurrent?.(
-                10,
-                'Load_switch',
-            );
+            await pmic.ldoModule[index].set.softStartCurrent?.('10mA');
 
-            expect(mockOnLdoUpdate).toBeCalledTimes(2);
+            expect(mockOnLdoUpdate).toBeCalledTimes(1);
             expect(mockOnLdoUpdate).toBeCalledWith({
-                data: { softStartCurrent: 10 },
+                data: { softStartCurrent: '10mA' },
                 index,
             });
         },
     );
 
     test.each(PMIC_1012_LDOS)('Set ldoSoftStartTime index: %p', async index => {
-        await pmic.ldoModule[index].set.softStartTime?.(4.5);
+        await pmic.ldoModule[index].set.softStartTime?.('4.5ms');
 
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).toBeCalledWith({
-            data: { softStartTime: 4.5 },
+            data: { softStartTime: '4.5ms' },
             index,
         });
     });
@@ -136,7 +131,7 @@ describe('PMIC 1012 - Setters Offline tests', () => {
 
         expect(mockOnLdoUpdate).toBeCalledTimes(1);
         expect(mockOnLdoUpdate).toBeCalledWith({
-            data: { vOutSel: 'Software' },
+            data: { onOffControl: 'Software', vOutSel: 'Software' },
             index,
         });
     });

@@ -67,9 +67,9 @@ export const parseLogData = (
 };
 
 // parse strings like value is: XXX mV
-export const parseColonBasedAnswer = (message: string) => {
+export const parseColonBasedAnswer = (message: string): string | undefined => {
     const parsed = message.split(':')[1]?.trim();
-    if (parsed.endsWith('.')) {
+    if (parsed?.endsWith('.')) {
         return parsed.substring(0, parsed.length - 1);
     }
 
@@ -77,22 +77,22 @@ export const parseColonBasedAnswer = (message: string) => {
 };
 
 export const parseToNumber = (message: string) =>
-    Number.parseInt(parseColonBasedAnswer(message), 10);
+    Number.parseInt(parseColonBasedAnswer(message) ?? message, 10);
 
 export const parseToFloat = (message: string) =>
-    Number.parseFloat(parseColonBasedAnswer(message));
+    Number.parseFloat(parseColonBasedAnswer(message) ?? message);
 
 export const parseToBoolean = (message: string) =>
-    Number.parseInt(parseColonBasedAnswer(message), 10) === 1;
+    Number.parseInt(parseColonBasedAnswer(message) ?? message, 10) === 1;
 
 export const parseEnabled = (message: string): boolean => {
-    const res = parseColonBasedAnswer(message).toLocaleLowerCase();
+    const res = parseColonBasedAnswer(message)?.toLocaleLowerCase();
 
     return res === 'enable' || res === 'enabled';
 };
 
 export const parseOnOff = (message: string): boolean =>
-    parseColonBasedAnswer(message).toLowerCase() === 'on';
+    parseColonBasedAnswer(message)?.toLowerCase() === 'on';
 
 // Select the type value from a type value array, ignoring case
 // (search for 'ldo' in ['LDO','Load_switch] and find 'LDO')

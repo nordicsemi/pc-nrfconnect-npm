@@ -62,10 +62,14 @@ export default (
     callbacks.push(
         shellParser.registerCommandCallback(
             toRegex('fuel_gauge model', true, undefined, '"[^"]*"'),
-            res => {
+            msg => {
+                const res = parseColonBasedAnswer(msg);
+                if (res === undefined) {
+                    return;
+                }
                 eventEmitter.emit(
                     'onActiveBatteryModelUpdate',
-                    parseBatteryModel(parseColonBasedAnswer(res)),
+                    parseBatteryModel(res),
                 );
             },
             noop,

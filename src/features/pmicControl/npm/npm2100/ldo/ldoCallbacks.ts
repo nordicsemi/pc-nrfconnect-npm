@@ -75,12 +75,16 @@ export default (
                     undefined,
                     toValueRegexString(LdoModeValues),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
                             mode: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 LdoModeValues,
                             ) as LdoMode,
                         },
@@ -100,12 +104,16 @@ export default (
                     undefined,
                     toValueRegexString(nPM2100LdoModeControlValues),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
                             modeControl: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 nPM2100LdoModeControlValues,
                             ) as nPM2100LdoModeControl,
                         },
@@ -125,12 +133,16 @@ export default (
                     undefined,
                     toValueRegexString(nPM2100GPIOControlPinSelectValues),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
                             pinSel: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 nPM2100GPIOControlPinSelectValues,
                             ) as nPM2100GPIOControlPinSelect,
                         },
@@ -149,7 +161,7 @@ export default (
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
-                            softStartCurrentLDOMode: parseToNumber(res),
+                            softStartCurrentLdoMode: parseToNumber(res),
                         },
                         0,
                     );
@@ -183,12 +195,16 @@ export default (
                     undefined,
                     toValueRegexString(nPM2100GPIOControlModeValues),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
                             pinMode: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 nPM2100GPIOControlModeValues,
                             ) as nPM2100GPIOControlMode,
                         },

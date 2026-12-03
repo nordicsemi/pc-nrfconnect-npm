@@ -41,12 +41,16 @@ export default (
                         ),
                     ),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<TimerConfig>(
                         'onTimerConfigUpdate',
                         {
                             mode: selectFromTypeValues(
-                                parseColonBasedAnswer(res),
+                                res,
                                 Object.values(npm2100TimerMode),
                             ) as npm2100TimerMode,
                         },
@@ -65,15 +69,17 @@ export default (
                     undefined,
                     toValueRegexString(['ENABLE', 'DISABLE', 'BUSY', 'IDLE']),
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emitPartialEvent<TimerConfig>(
                         'onTimerConfigUpdate',
                         {
                             enabled:
-                                parseColonBasedAnswer(res).toUpperCase() ===
-                                    'ENABLE' ||
-                                parseColonBasedAnswer(res).toUpperCase() ===
-                                    'BUSY',
+                                res.toUpperCase() === 'ENABLE' ||
+                                res.toUpperCase() === 'BUSY',
                         },
                     );
                 },

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type BuckModeControl } from '../../types';
 import { PMIC_1012_BUCKS, setupMocksWithShellParser } from '../tests/helpers';
 
 describe('PMIC 1012 - Request update commands', () => {
@@ -19,7 +18,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
         expect(mockEnqueueRequest).toBeCalledTimes(1);
         expect(mockEnqueueRequest).toBeCalledWith(
-            `npm1012 buck vout software get 0`,
+            'npm1012 buck vout software get 0',
             expect.anything(),
             undefined,
             true,
@@ -33,7 +32,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck vout software get 1`,
+                'npm1012 buck vout software get 1',
                 expect.anything(),
                 undefined,
                 true,
@@ -46,7 +45,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
         expect(mockEnqueueRequest).toBeCalledTimes(1);
         expect(mockEnqueueRequest).toBeCalledWith(
-            `npm1012 buck voutselctrl get`,
+            'npm1012 buck voutselctrl get',
             expect.anything(),
             undefined,
             true,
@@ -60,7 +59,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck pwrmode get`,
+                'npm1012 buck pwrmode get',
                 expect.anything(),
                 undefined,
                 true,
@@ -75,7 +74,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck enablectrl get`,
+                'npm1012 buck enablectrl get',
                 expect.anything(),
                 undefined,
                 true,
@@ -90,7 +89,7 @@ describe('PMIC 1012 - Request update commands', () => {
 
             expect(mockEnqueueRequest).toBeCalledTimes(1);
             expect(mockEnqueueRequest).toBeCalledWith(
-                `npm1012 buck enable get`,
+                'npm1012 buck enable get',
                 expect.anything(),
                 undefined,
                 true,
@@ -218,30 +217,35 @@ describe('PMIC 1012 - Request update commands', () => {
         },
     );
 
-    test.each(
-        PMIC_1012_BUCKS.map(index => [
-            {
-                index,
-                mode: 'LP',
-            },
-            {
-                index,
-                mode: 'ULP',
-            },
-        ]).flat(),
-    )('Request update vOutComparatorBiasCurrent %p', ({ index, mode }) => {
-        pmic.buckModule[index].get.vOutComparatorBiasCurrent?.(
-            mode as BuckModeControl,
-        );
+    test.each(PMIC_1012_BUCKS)(
+        'Request update vOutComparatorBiasCurrentLPMode %p',
+        index => {
+            pmic.buckModule[index].get.vOutComparatorBiasCurrentLPMode?.();
 
-        expect(mockEnqueueRequest).toBeCalledTimes(1);
-        expect(mockEnqueueRequest).toBeCalledWith(
-            `npm1012 buck bias ${mode.toLowerCase()} get`,
-            expect.anything(),
-            undefined,
-            true,
-        );
-    });
+            expect(mockEnqueueRequest).toBeCalledTimes(1);
+            expect(mockEnqueueRequest).toBeCalledWith(
+                'npm1012 buck bias lp get',
+                expect.anything(),
+                undefined,
+                true,
+            );
+        },
+    );
+
+    test.each(PMIC_1012_BUCKS)(
+        'Request update vOutComparatorBiasCurrentULPMode %p',
+        index => {
+            pmic.buckModule[index].get.vOutComparatorBiasCurrentULPMode?.();
+
+            expect(mockEnqueueRequest).toBeCalledTimes(1);
+            expect(mockEnqueueRequest).toBeCalledWith(
+                'npm1012 buck bias ulp get',
+                expect.anything(),
+                undefined,
+                true,
+            );
+        },
+    );
 
     test.each(PMIC_1012_BUCKS)(
         'Request update vOutRippleControl index: %p',

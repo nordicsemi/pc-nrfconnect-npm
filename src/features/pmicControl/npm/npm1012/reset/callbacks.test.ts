@@ -6,9 +6,9 @@
 
 import { setupMocksWithShellParser } from '../tests/helpers';
 import {
-    longPressResetDebounceValues,
-    longPressResetPinSelValues,
-    powerDownWaitValues,
+    longPressResetDebounceKeys,
+    longPressResetPinSelKeys,
+    powerDownWaitKeys,
 } from './types';
 
 describe('PMIC 1012 - Command callbacks', () => {
@@ -23,7 +23,7 @@ describe('PMIC 1012 - Command callbacks', () => {
     });
 
     test.each(
-        longPressResetDebounceValues.map(value => [
+        longPressResetDebounceKeys.map(value => [
             { append: `get`, value },
             { append: `set ${value}`, value },
         ]),
@@ -62,7 +62,7 @@ describe('PMIC 1012 - Command callbacks', () => {
     });
 
     test.each(
-        longPressResetPinSelValues.map(value => [
+        longPressResetPinSelKeys.map(value => [
             { append: `get`, value },
             { append: `set ${value}`, value },
         ]),
@@ -75,13 +75,13 @@ describe('PMIC 1012 - Command callbacks', () => {
 
         expect(mockOnResetUpdate).toBeCalledTimes(1);
         expect(mockOnResetUpdate).toBeCalledWith({
-            longPressResetDebounceSelDisabled: false,
+            longPressResetDebounceSelDisabled: value === 'OFF',
             longPressResetPinSel: value,
         });
     });
 
     test.each(
-        powerDownWaitValues.map(value => [
+        powerDownWaitKeys.map(value => [
             { append: `get`, value },
             { append: `set ${value}`, value },
         ]),
