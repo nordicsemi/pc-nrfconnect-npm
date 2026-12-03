@@ -5,7 +5,7 @@
  */
 
 import { setupMocksWithShellParser } from '../tests/helpers';
-import { modeValues } from './types';
+import { modeKeys } from './types';
 
 describe('PMIC 1012 - Command callbacks', () => {
     const { eventHandlers, mockOnTimerConfigUpdate } =
@@ -16,7 +16,7 @@ describe('PMIC 1012 - Command callbacks', () => {
     });
 
     test.each(
-        modeValues
+        modeKeys
             .map((mode, modeIndex) => [
                 {
                     append: `get`,
@@ -35,7 +35,7 @@ describe('PMIC 1012 - Command callbacks', () => {
         const callback =
             eventHandlers.mockRegisterCommandCallbackHandler(command);
 
-        callback?.onSuccess(`Value: ${mode}.`, command);
+        callback?.onSuccess(`Value: ${mode}`, command);
 
         expect(mockOnTimerConfigUpdate).toBeCalledTimes(1);
         expect(mockOnTimerConfigUpdate).toBeCalledWith({
