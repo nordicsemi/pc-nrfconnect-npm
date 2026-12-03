@@ -12,8 +12,9 @@ import {
     onOffRegex,
     parseColonBasedAnswer,
     parseOnOff,
+    toRegex,
 } from '../../pmicHelpers';
-import { type LowPowerConfig, type TimeToActive } from '../../types';
+import { type LowPowerConfig } from '../../types';
 import { timeToActiveKeys } from './types';
 
 export default (
@@ -24,11 +25,16 @@ export default (
         return [];
     }
 
-    const callbacks = [];
+    const cleanupCallbacks = [];
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 low_power_ctrl shphld hibernate_wakeup (get|set ${onOffRegex})`,
+            toRegex(
+                'npm1012 low_power_ctrl shphld hibernate_wakeup',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
@@ -41,16 +47,26 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 low_power_ctrl shphld debounce (get|set (OFF|${timeToActiveKeys.join('|')}))`,
-            res => {
+            toRegex(
+                'npm1012 low_power_ctrl shphld debounce',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = timeToActiveKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        timeToActive: parseColonBasedAnswer(
-                            res,
-                        ) as TimeToActive,
+                        timeToActive: value,
                     },
                 );
             },
@@ -58,9 +74,11 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 low_power_ctrl (ship_mode set on|vbat state set hibernate)',
+            toRegex(
+                'npm1012 low_power_ctrl (ship_mode set on|vbat state set hibernate)',
+            ),
             () => {
                 eventEmitter.emit('onReboot', true);
             },
@@ -68,9 +86,14 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 low_power_ctrl vbus hibernate_wait (get|set ${onOffRegex})`,
+            toRegex(
+                'npm1012 low_power_ctrl vbus hibernate_wait',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
@@ -83,9 +106,14 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm1012 low_power_ctrl vbus standby_wait (get|set ${onOffRegex})`,
+            toRegex(
+                'npm1012 low_power_ctrl vbus standby_wait',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
@@ -98,9 +126,9 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm1012 low_power_ctrl vbus status get',
+            toRegex('npm1012 low_power_ctrl vbus status get'),
             res => {
                 const update: Partial<LowPowerConfig> = {};
 
@@ -131,5 +159,5 @@ export default (
         ),
     );
 
-    return callbacks;
+    return cleanupCallbacks;
 };
