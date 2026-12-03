@@ -186,9 +186,7 @@ export default ({
                 range={chargerModule.ranges.voltage}
                 value={internalVTerm}
                 onChange={setInternalVTerm}
-                onChangeComplete={v =>
-                    chargerModule.set.vTerm(v, charger.enabled)
-                }
+                onChangeComplete={v => chargerModule.set.vTerm(v)}
                 showSlider
             />
             <NumberInput
@@ -205,13 +203,7 @@ export default ({
                 range={chargerModule.ranges.current}
                 value={internalIChg}
                 onChange={setInternalIChg}
-                onChangeComplete={v =>
-                    chargerModule.set.iChg(
-                        v,
-                        charger.iChgDouble,
-                        charger.enabled,
-                    )
-                }
+                onChangeComplete={v => chargerModule.set.iChg(v)}
                 showSlider
             />
             <Dropdown
@@ -224,9 +216,7 @@ export default ({
                     </DocumentationTooltip>
                 }
                 items={chargerModule.values.iTerm}
-                onSelect={item =>
-                    chargerModule.set.iTerm(item.value, charger.enabled)
-                }
+                onSelect={item => chargerModule.set.iTerm(item.value)}
                 selectedItem={
                     chargerModule.values.iTerm.find(
                         item => item.value === charger.iTerm,
@@ -273,10 +263,7 @@ export default ({
                         }
                         items={chargerModule.values.vTrickleFast}
                         onSelect={item =>
-                            chargerModule.set.vTrickleFast(
-                                item.value,
-                                charger.enabled,
-                            )
+                            chargerModule.set.vTrickleFast(item.value)
                         }
                         selectedItem={
                             chargerModule.values.vTrickleFast.find(
