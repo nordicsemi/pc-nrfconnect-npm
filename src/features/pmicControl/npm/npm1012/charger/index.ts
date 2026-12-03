@@ -47,6 +47,7 @@ export default class Module implements ChargerModuleBase {
 
     constructor({
         eventEmitter,
+        fetchCurrentState,
         offlineMode,
         sendCommand,
         shellParser,
@@ -58,6 +59,7 @@ export default class Module implements ChargerModuleBase {
             sendCommand,
             offlineMode,
             this._get,
+            fetchCurrentState,
         );
     }
 

@@ -306,7 +306,7 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    iChg(value: number, iChgDouble?: boolean, chargerEnabled?: boolean) {
+    iChg(value: number) {
         const sendCmd = (iChg: number) =>
             new Promise<void>((resolve, reject) => {
                 this.sendCommand(
@@ -315,6 +315,12 @@ export class ChargerSet extends ChargerModuleSetBase {
                     () => reject(),
                 );
             });
+
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+        const iChgDouble = currentState.iChgDouble;
 
         return new Promise<void>((resolve, reject) => {
             if (iChgDouble === undefined) {
@@ -333,7 +339,7 @@ export class ChargerSet extends ChargerModuleSetBase {
 
             const newIChgDouble = this.iChgDoubleNext(iChgDouble, value);
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() =>
                     this.setIChgDoubleOnChange(
                         iChgDouble,
@@ -357,7 +363,7 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    iChgCool(value: number, iChgDouble?: boolean, chargerEnabled?: boolean) {
+    iChgCool(value: number) {
         const sendCmd = (iChg: number) =>
             new Promise<void>((resolve, reject) => {
                 this.sendCommand(
@@ -366,6 +372,12 @@ export class ChargerSet extends ChargerModuleSetBase {
                     () => reject(),
                 );
             });
+
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+        const iChgDouble = currentState.iChgDouble;
 
         return new Promise<void>((resolve, reject) => {
             if (iChgDouble === undefined) {
@@ -384,7 +396,7 @@ export class ChargerSet extends ChargerModuleSetBase {
 
             const newIChgDouble = this.iChgDoubleNext(iChgDouble, value);
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() =>
                     this.setIChgDoubleOnChange(
                         iChgDouble,
@@ -426,7 +438,7 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    iChgWarm(value: number, iChgDouble?: boolean, chargerEnabled?: boolean) {
+    iChgWarm(value: number) {
         const sendCmd = (iChg: number) =>
             new Promise<void>((resolve, reject) => {
                 this.sendCommand(
@@ -435,6 +447,12 @@ export class ChargerSet extends ChargerModuleSetBase {
                     () => reject(),
                 );
             });
+
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+        const iChgDouble = currentState.iChgDouble;
 
         return new Promise<void>((resolve, reject) => {
             if (iChgDouble === undefined) {
@@ -453,7 +471,7 @@ export class ChargerSet extends ChargerModuleSetBase {
 
             const newIChgDouble = this.iChgDoubleNext(iChgDouble, value);
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() =>
                     this.setIChgDoubleOnChange(
                         iChgDouble,
@@ -477,7 +495,12 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    iTerm(iTerm: ChargerITerm, chargerEnabled?: boolean) {
+    iTerm(iTerm: ChargerITerm) {
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+
         return new Promise<void>((resolve, reject) => {
             if (this.offlineMode) {
                 this.eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
@@ -492,7 +515,7 @@ export class ChargerSet extends ChargerModuleSetBase {
                 reject();
             };
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() => {
                     this.sendCommand(
                         `npm1012 charger current termination set ${iTerm}`,
@@ -724,7 +747,12 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    vTerm(value: number, chargerEnabled?: boolean) {
+    vTerm(value: number) {
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+
         return new Promise<void>((resolve, reject) => {
             this.eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
                 vTerm: value,
@@ -740,7 +768,7 @@ export class ChargerSet extends ChargerModuleSetBase {
                 reject();
             };
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() => {
                     this.sendCommand(
                         `npm1012 charger voltage termination set ${value}`,
@@ -812,7 +840,12 @@ export class ChargerSet extends ChargerModuleSetBase {
         });
     }
 
-    vTrickleFast(value: ChargerVTrickleFast, chargerEnabled?: boolean) {
+    vTrickleFast(value: ChargerVTrickleFast) {
+        const currentState = this.fetchCurrentState().charger;
+        if (currentState === undefined) {
+            return Promise.reject();
+        }
+
         return new Promise<void>((resolve, reject) => {
             if (this.offlineMode) {
                 this.eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
@@ -827,7 +860,7 @@ export class ChargerSet extends ChargerModuleSetBase {
                 reject();
             };
 
-            this.disableChargerIfEnabled(chargerEnabled)
+            this.disableChargerIfEnabled(currentState.enabled)
                 .then(() => {
                     this.sendCommand(
                         `npm1012 charger voltage trickle set ${value}`,
