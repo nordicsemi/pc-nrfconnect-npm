@@ -14,12 +14,12 @@ import {
     parseOnOff,
     toRegex,
 } from '../../pmicHelpers';
+import { type ResetConfig } from '../../types';
 import {
-    type LongPressResetDebounce,
-    type LongPressResetPinSel,
-    type PowerDownWait,
-    type ResetConfig,
-} from '../../types';
+    longPressResetDebounceKeys,
+    longPressResetPinSelKeys,
+    powerDownWaitKeys,
+} from './types';
 
 export default (
     shellParser: ShellParser | undefined,
@@ -29,9 +29,9 @@ export default (
         return [];
     }
 
-    const callbacks = [];
+    const cleanupCallbacks = [];
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 reset_ctrl long_press_reset debounce',
@@ -39,17 +39,23 @@ export default (
                 undefined,
                 '(\\w+)',
             ),
-            res => {
-                const result = parseColonBasedAnswer(res);
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = longPressResetDebounceKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<ResetConfig>('onResetUpdate', {
-                    longPressResetDebounce: result as LongPressResetDebounce,
+                    longPressResetDebounce: value,
                 });
             },
             noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 reset_ctrl long_press_reset enable',
@@ -67,7 +73,7 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 reset_ctrl long_press_reset pinsel',
@@ -75,20 +81,24 @@ export default (
                 undefined,
                 '(\\w+)',
             ),
-            res => {
-                const result = parseColonBasedAnswer(
-                    res,
-                ) as LongPressResetPinSel;
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = longPressResetPinSelKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<ResetConfig>('onResetUpdate', {
-                    longPressResetDebounceSelDisabled: result === 'OFF',
-                    longPressResetPinSel: result,
+                    longPressResetDebounceSelDisabled: value === 'OFF',
+                    longPressResetPinSel: value,
                 });
             },
             noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 reset_ctrl powerdown_wait',
@@ -96,15 +106,21 @@ export default (
                 undefined,
                 '(\\w+)',
             ),
-            res => {
-                const result = parseColonBasedAnswer(res);
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = powerDownWaitKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<ResetConfig>('onResetUpdate', {
-                    powerDownWait: result as PowerDownWait,
+                    powerDownWait: value,
                 });
             },
             noop,
         ),
     );
 
-    return callbacks;
+    return cleanupCallbacks;
 };
