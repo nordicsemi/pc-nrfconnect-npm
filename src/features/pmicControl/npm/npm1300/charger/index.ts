@@ -42,7 +42,13 @@ export default class Module implements ChargerModuleBase {
     private _callbacks: (() => void)[];
 
     constructor(
-        { sendCommand, eventEmitter, offlineMode, shellParser }: ModuleParams,
+        {
+            sendCommand,
+            eventEmitter,
+            offlineMode,
+            shellParser,
+            fetchCurrentState,
+        }: ModuleParams,
         callbacks: (
             shellParser: ShellParser | undefined,
             eventEmitter: NpmEventEmitter,
@@ -51,7 +57,13 @@ export default class Module implements ChargerModuleBase {
         Set: ChargerModuleSet = ChargerSet,
     ) {
         this._get = new Get(sendCommand);
-        this._set = new Set(eventEmitter, sendCommand, offlineMode, this._get);
+        this._set = new Set(
+            eventEmitter,
+            sendCommand,
+            offlineMode,
+            this._get,
+            fetchCurrentState,
+        );
         this._callbacks = callbacks(shellParser, eventEmitter);
     }
 
