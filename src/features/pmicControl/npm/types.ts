@@ -956,6 +956,7 @@ export type ChargerModuleSet = new (
     ) => void,
     offlineMode: boolean,
     get: ChargerModuleGetBase,
+    fetchCurrentState: ModuleParams['fetchCurrentState'],
 ) => ChargerModuleSetBase;
 
 export abstract class ChargerModuleSetBase {
@@ -968,24 +969,15 @@ export abstract class ChargerModuleSetBase {
         ) => void,
         protected offlineMode: boolean,
         protected get: ChargerModuleGetBase,
+        protected fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) {}
 
     abstract all(charger: Charger): Promise<void>;
-    abstract vTerm(value: number, chargerEnabled?: boolean): Promise<void>;
-    abstract iChg(
-        value: number,
-        iChgDouble?: boolean,
-        chargerEnabled?: boolean,
-    ): Promise<void>;
+    abstract vTerm(value: number): Promise<void>;
+    abstract iChg(value: number): Promise<void>;
     abstract enabled(value: boolean): Promise<void>;
-    abstract vTrickleFast(
-        value: ChargerVTrickleFast,
-        chargerEnabled?: boolean,
-    ): Promise<void>;
-    abstract iTerm(
-        iTerm: ChargerITerm,
-        chargerEnabled?: boolean,
-    ): Promise<void>;
+    abstract vTrickleFast(value: ChargerVTrickleFast): Promise<void>;
+    abstract iTerm(iTerm: ChargerITerm): Promise<void>;
     abstract enabledRecharging(value: boolean): Promise<void>;
     abstract enabledVBatLow(value: boolean): Promise<void>;
     abstract tChgResume(value: number): Promise<void>;
@@ -1000,16 +992,8 @@ export abstract class ChargerModuleSetBase {
     enableNtcMonitoring?(value: boolean): Promise<void>;
     enabledWeakBatteryCharging?(value: boolean): Promise<void>;
     iBatLim?(value: ChargerIBatLim): Promise<void>;
-    iChgCool?(
-        value: number,
-        iChgDouble?: boolean,
-        chargerEnabled?: boolean,
-    ): Promise<void>;
-    iChgWarm?(
-        value: number,
-        iChgDouble?: boolean,
-        chargerEnabled?: boolean,
-    ): Promise<void>;
+    iChgCool?(value: number): Promise<void>;
+    iChgWarm?(value: number): Promise<void>;
     iThrottle?(value: number): Promise<void>;
     iTrickle?(value: ChargerITrickle): Promise<void>;
     nTCBeta?(value: number): Promise<void>;
