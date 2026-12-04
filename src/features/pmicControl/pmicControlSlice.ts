@@ -66,6 +66,7 @@ export interface PmicControlState {
     usbPower?: USBPower;
     errorLogs?: ErrorLogs;
     userOtp?: UserOtp;
+    pollingEnabled?: boolean;
 }
 
 const initialState: PmicControlState = {
@@ -384,6 +385,9 @@ const pmicControlSlice = createSlice({
         setErrorLogs(state, action: PayloadAction<Partial<ErrorLogs>>) {
             state.errorLogs = { ...state.errorLogs, ...action.payload };
         },
+        setPollingEnabled(state, action: PayloadAction<boolean>) {
+            state.pollingEnabled = action.payload;
+        },
     },
 });
 
@@ -508,6 +512,8 @@ export const getFuelGaugeReportingRate = (state: RootState) =>
 export const getErrorLogs = (state: RootState) =>
     state.app.pmicControl.errorLogs;
 export const getUserOtp = (state: RootState) => state.app.pmicControl.userOtp;
+export const getPollingEnabled = (state: RootState) =>
+    state.app.pmicControl.pollingEnabled;
 
 export const {
     setNpmDevice,
@@ -556,6 +562,7 @@ export const {
     setUsbPower,
     updateUsbPower,
     setErrorLogs,
+    setPollingEnabled,
     setUserOtp,
     updateUserOtp,
     updateUserOtpConfigSetting,
