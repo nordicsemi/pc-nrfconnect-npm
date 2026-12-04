@@ -4,26 +4,28 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { parseLogData } from '../../pmicHelpers';
+import {
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseLogData,
+    parseOnOff,
+    parseToFloat,
+    parseToNumber,
+    toRegex,
+} from '../../pmicHelpers';
 import {
     type Charger,
     type LowPowerConfig,
     type ModuleParams,
     type PmicChargingState,
 } from '../../types';
-import {
-    parseFloatFromCmdReply,
-    parseIntFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
 import { advancedChargingProfileOnUpdate } from './helpers';
 import {
     dropoutRecoveryKeys,
     iBatLimLvlKeys,
     iTermLvlKeys,
     iTrickleLvlKeys,
-    jeitaValues,
     softstartCurrentKeys,
     startupModeKeys,
     vBatLowLvlKeys,
@@ -91,8 +93,7 @@ export default (
         shellParser.registerCommandCallback(
             'npm12xx charger state get',
             res => {
-                const messageParts = parseValueFromCmdReply(res)?.split(',');
-                if (messageParts === undefined) return;
+                const messageParts = parseColonBasedAnswer(res)?.split(',');
 
                 const chargingState: PmicChargingState = {
                     batteryFull: false,
@@ -105,7 +106,7 @@ export default (
                 };
 
                 // TODO: Incomplete: add parsing for all possible values
-                messageParts.forEach(part => {
+                messageParts?.forEach(part => {
                     switch (part) {
                         case 'Completed':
                             chargingState.batteryFull = true;
@@ -124,84 +125,91 @@ export default (
 
                 eventEmitter.emit('onChargingStatusUpdate', chargingState);
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             'npm12xx charger dietemp status (get|set)',
-            () => {}, // TODO: Update
-            () => {},
+            noop, // TODO: Update
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger jeita_charging (get|set)',
+            toRegex(
+                'npm12xx charger jeita_charging',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
+                const enabled = parseOnOff(res);
                 eventEmitter.emitPartialEvent<Charger>(
                     'onChargerUpdate',
                     advancedChargingProfileOnUpdate(enabled),
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger dropout_recovery (get|set)',
+            toRegex(
+                'npm12xx charger dropout_recovery',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const dropoutRecovery = dropoutRecoveryKeys.find(
-                    v => v === res,
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = dropoutRecoveryKeys.find(
+                    v => v.toLowerCase() === res,
                 );
-                if (dropoutRecovery === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    dropoutRecovery,
+                    dropoutRecovery: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger enable (get|set)',
+            toRegex('npm12xx charger enable', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enabled,
+                    enabled: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger throttling (get|set)',
+            toRegex('npm12xx charger throttling', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableChargeCurrentThrottling: enabled,
+                    enableChargeCurrentThrottling: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger enablectrl (get|set)',
+            toRegex('npm12xx charger enablectrl', true, undefined, '(\\w+)'),
             res => {
                 const parseEnableChgEnPinControl = (msg: string) => {
-                    switch (parseValueFromCmdReply(msg)?.toLowerCase()) {
+                    switch (parseColonBasedAnswer(msg)?.toLowerCase()) {
                         case 'both':
                             return true;
                         case 'software':
@@ -210,455 +218,489 @@ export default (
                     return undefined;
                 };
                 const enabled = parseEnableChgEnPinControl(res);
-                if (enabled === undefined) return;
+                if (enabled === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
                     enableChgEnPinControl: enabled,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger chgenpin pulldown (get|set)',
+            toRegex(
+                'npm12xx charger chgenpin pulldown',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableChgEnPinPullDown: enabled,
+                    enableChgEnPinPullDown: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger ntc monitoring (get|set)',
+            toRegex(
+                'npm12xx charger ntc monitoring',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableNtcMonitoring: enabled,
+                    enableNtcMonitoring: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger recharge (get|set)',
+            toRegex('npm12xx charger recharge', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableRecharging: enabled,
+                    enableRecharging: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger pin_timer_reset (get|set)',
+            toRegex(
+                'npm12xx charger pin_timer_reset',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableSafetyTimersResetByChgEnPin: enabled,
+                    enableSafetyTimersResetByChgEnPin: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger lowbat_charging (get|set)',
+            toRegex(
+                'npm12xx charger lowbat_charging',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableVBatLow: enabled,
+                    enableVBatLow: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger weakbat_charging (get|set)',
+            toRegex(
+                'npm12xx charger weakbat_charging',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableWeakBatteryCharging: enabled,
+                    enableWeakBatteryCharging: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger discharge_limit (get|set)',
+            toRegex(
+                'npm12xx charger discharge_limit',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const iBatLim = iBatLimLvlKeys.find(v => v === res);
-                if (iBatLim === undefined) return;
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = iBatLimLvlKeys.find(v => v.toLowerCase() === res);
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iBatLim,
+                    iBatLim: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current charge (get|set)',
+            toRegex('npm12xx charger current charge', true),
             res => {
-                const iChg = parseFloatFromCmdReply(res);
-                if (iChg === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChg,
+                    iChg: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current charge_cool (get|set)',
+            toRegex('npm12xx charger current charge_cool', true),
             res => {
-                const iChgCool = parseFloatFromCmdReply(res);
-                if (iChgCool === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChgCool,
+                    iChgCool: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current isetdouble (get|set)',
+            toRegex(
+                'npm12xx charger current isetdouble',
+                true,
+                undefined,
+                onOffRegex,
+            ),
             res => {
-                const iChgDouble = parseOnOffFromCmdReply(res);
-                if (iChgDouble === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChgDouble,
+                    iChgDouble: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current charge_warm (get|set)',
+            toRegex('npm12xx charger current charge_warm', true),
             res => {
-                const iChgWarm = parseFloatFromCmdReply(res);
-                if (iChgWarm === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChgWarm,
+                    iChgWarm: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current termination (get|set)',
+            toRegex(
+                'npm12xx charger current termination',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const iTerm = iTermLvlKeys.find(v => v === res);
-                if (iTerm === undefined) return;
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = iTermLvlKeys.find(v => v.toLowerCase() === res);
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iTerm,
+                    iTerm: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current throttle (get|set)',
+            toRegex('npm12xx charger current throttle', true, undefined),
             res => {
-                const iThrottle = parseFloatFromCmdReply(res);
-                if (iThrottle === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iThrottle,
+                    iThrottle: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger current trickle (get|set)',
+            toRegex(
+                'npm12xx charger current trickle',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const iTrickle = iTrickleLvlKeys.find(v => v === res);
-                if (iTrickle === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iTrickle,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger current softstart (get|set)',
-            msg => {
-                const res = parseValueFromCmdReply(msg);
-                const softstartCurrent = softstartCurrentKeys.find(
-                    v => v === res,
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = iTrickleLvlKeys.find(
+                    v => v.toLowerCase() === res,
                 );
-                if (softstartCurrent === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    softstartCurrent,
+                    iTrickle: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger startup_mode (get|set)',
+            toRegex(
+                'npm12xx charger current softstart',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const startupMode = startupModeKeys.find(v => v === res);
-                if (startupMode === undefined) return;
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = softstartCurrentKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    startupMode,
+                    softstartCurrent: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger dietemp reduce (get|set)',
-            res => {
-                const tChgReduce = parseIntFromCmdReply(res);
-                if (tChgReduce === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tChgReduce,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger dietemp resume (get|set)',
-            res => {
-                const tChgResume = parseIntFromCmdReply(res);
-                if (tChgResume === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tChgResume,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger ntc cold (get|set)',
-            res => {
-                const tCold = parseIntFromCmdReply(res);
-                if (tCold === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tCold,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger ntc cool (get|set)',
-            res => {
-                const tCool = parseIntFromCmdReply(res);
-                if (tCool === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tCool,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger ntc warm (get|set)',
-            res => {
-                const tWarm = parseIntFromCmdReply(res);
-                if (tWarm === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tWarm,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger ntc hot (get|set)',
-            res => {
-                const tHot = parseIntFromCmdReply(res);
-                if (tHot === undefined || !jeitaValues.includes(tHot)) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tHot,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger timeout charging (get|set)',
-            res => {
-                const tOutCharge = parseIntFromCmdReply(res);
-                if (tOutCharge === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tOutCharge,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger timeout trickle (get|set)',
-            res => {
-                const tOutTrickle = parseIntFromCmdReply(res);
-                if (tOutTrickle === undefined) return;
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tOutTrickle,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx charger voltage batlow (get|set)',
+            toRegex('npm12xx charger startup_mode', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const vBatLow = vBatLowLvlKeys.find(v => v === res);
-                if (vBatLow === undefined) return;
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = startupModeKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    startupMode: value,
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger dietemp reduce', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tChgReduce: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger dietemp resume', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tChgResume: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger ntc cold', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tCold: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger ntc cool', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tCool: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger ntc hot', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tHot: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger ntc warm', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tWarm: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger timeout charging', true, undefined),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tOutCharge: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm12xx charger timeout trickle', true, undefined),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tOutTrickle: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm12xx charger voltage batlow',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const vBatLow = vBatLowLvlKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (vBatLow === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
                     vBatLow,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage termination (get|set)',
+            toRegex('npm12xx charger voltage termination', true),
             res => {
-                const vTerm = parseFloatFromCmdReply(res);
-                if (vTerm === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTerm,
+                    vTerm: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage termination_cool (get|set)',
+            toRegex('npm12xx charger voltage termination_cool', true),
             res => {
-                const vTermCool = parseFloatFromCmdReply(res);
-                if (vTermCool === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTermCool,
+                    vTermCool: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage termination_warm (get|set)',
+            toRegex('npm12xx charger voltage termination_warm', true),
             res => {
-                const vTermWarm = parseFloatFromCmdReply(res);
-                if (vTermWarm === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTermWarm,
+                    vTermWarm: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage throttle (get|set)',
+            toRegex('npm12xx charger voltage throttle', true),
             res => {
-                const vThrottle = parseFloatFromCmdReply(res);
-                if (vThrottle === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vThrottle,
+                    vThrottle: parseToNumber(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage trickle (get|set)',
+            toRegex(
+                'npm12xx charger voltage trickle',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg);
+                const res = parseFloat(msg);
                 const vTrickleFast = vTrickleLvlKeys.find(v => v === res);
-                if (vTrickleFast === undefined) return;
+                if (vTrickleFast === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
                     vTrickleFast,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx charger voltage weak (get|set)',
+            toRegex('npm12xx charger voltage weak', true),
             res => {
-                const vWeak = parseFloatFromCmdReply(res);
-                if (vWeak === undefined) return;
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vWeak,
+                    vWeak: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
