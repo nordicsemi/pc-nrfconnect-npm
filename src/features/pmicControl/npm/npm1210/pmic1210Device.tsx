@@ -43,6 +43,7 @@ export default class Npm1210 extends BaseNpmDevice {
     constructor(
         shellParser: ModuleParams['shellParser'],
         dialogHandler: ModuleParams['dialogHandler'],
+        fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) {
         super(
             'npm1210',
@@ -73,6 +74,7 @@ export default class Npm1210 extends BaseNpmDevice {
                 charger: true,
                 sensor: true,
             },
+            fetchCurrentState,
         );
 
         if (shellParser) {
