@@ -621,6 +621,10 @@ export default abstract class BaseNpmDevice {
         this.chargerModule?.get.all();
         this.onBoardLoadModule?.get.all();
 
+        if (this.setPollingEnabled) {
+            this.sendCommand('npm_pmic_poll get');
+        }
+
         this.buckModule.forEach(buck => buck.get.all());
         this.ldoModule.forEach(ldo => ldo.get.all());
         this.gpioModule.forEach(module => module.get.all());
@@ -893,6 +897,9 @@ export default abstract class BaseNpmDevice {
         return this.setupHandler<Partial<ErrorLogs>, true>('onErrorLogs')(
             handler,
         );
+    }
+    onPollingEnabledUpdate(handler: (payload: boolean) => void) {
+        return this.setupHandler<boolean>('onPollingEnabledUpdate')(handler);
     }
 
     onUserOtpUpdate(
@@ -1279,6 +1286,8 @@ export default abstract class BaseNpmDevice {
     stopAdcSample() {
         this.sendCommand(`npm_adc sample 0`);
     }
+
+    setPollingEnabled?(value: boolean): Promise<void>;
 
     release() {
         this.releaseAll.forEach(release => release());
