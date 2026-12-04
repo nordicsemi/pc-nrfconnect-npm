@@ -4,33 +4,31 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import { noop, parseToFloat, toRegex } from '../../pmicHelpers';
 import { type ModuleParams, type OnBoardLoad } from '../../types';
-import { parseFloatFromCmdReply } from '../helpers';
 
 export default (
     eventEmitter: ModuleParams['eventEmitter'],
     shellParser: ModuleParams['shellParser'],
 ) => {
-    if (!shellParser) return [];
+    if (!shellParser) {
+        return [];
+    }
 
     const cleanupCallbacks = [];
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'cc_sink level (get|set)',
-            msg => {
-                const value = parseFloatFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('cc_sink level', true),
+            res => {
                 eventEmitter.emitPartialEvent<OnBoardLoad>(
                     'onOnBoardLoadUpdate',
                     {
-                        iLoad: value,
+                        iLoad: parseToFloat(res),
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
