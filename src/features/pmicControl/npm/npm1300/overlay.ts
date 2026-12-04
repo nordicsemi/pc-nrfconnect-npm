@@ -96,7 +96,7 @@ const generateCharger = (
         ${charger.vTermR !== undefined ? `term-warm-microvolt = <${toMicro(charger.vTermR)}>;` : ''}
 		current-microamp = <${toMicro(charger.iChg / 1000)}>;
 		${
-            charger.iBatLim !== undefined
+            typeof charger.iBatLim === 'number'
                 ? `dischg-limit-microamp = <${toMicro(charger.iBatLim / 1000)}>;`
                 : ''
         }
