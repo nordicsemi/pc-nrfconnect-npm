@@ -8,17 +8,19 @@ import { ChargerModuleGetBase } from '../../types';
 
 export class ChargerGet extends ChargerModuleGetBase {
     all() {
-        this.enabled();
-        this.enabledBatteryDischargeCurrentLimit();
-        this.enabledChargeCurrentThrottling();
         this.enableChgEnPinControl();
         this.enableChgEnPinPullDown();
         this.enableSafetyTimersResetByChgEnPin();
+        this.enabled();
+        this.enabledAdvancedChargingProfile();
+        this.enabledBatteryDischargeCurrentLimit();
+        this.enabledChargeCurrentThrottling();
+        this.enabledNtcMonitoring();
         this.enabledRecharging();
         this.enabledVBatLow();
         this.enabledWeakBatteryCharging();
-        this.iChg();
         this.iBatLim();
+        this.iChg();
         this.iChgCool();
         this.iChgDouble();
         this.iChgWarm();
