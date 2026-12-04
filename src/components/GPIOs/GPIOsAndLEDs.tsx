@@ -13,15 +13,18 @@ import {
 
 import {
     getGPIOLEDDrvs,
+    getLEDs,
     getNpmDevice,
 } from '../../features/pmicControl/pmicControlSlice';
 import useIsUIDisabled from '../../features/useIsUIDisabled';
 import GPIOLEDDrv from './GPIOLEDDrv';
+import LED from './LED';
 
 export default ({ active }: PaneProps) => {
     const disabled = useIsUIDisabled();
     const npmDevice = useSelector(getNpmDevice);
     const gpioleddrvs = useSelector(getGPIOLEDDrvs);
+    const leds = useSelector(getLEDs);
 
     return active ? (
         <MasonryLayout className="masonry-layout" minWidth={300}>
@@ -31,6 +34,15 @@ export default ({ active }: PaneProps) => {
                         config={gpioleddrv}
                         module={npmDevice.gpioLedDrvModule[index]}
                         key={`GPIOLEDDRV${1 + index}`}
+                        disabled={disabled}
+                    />
+                ))}
+            {npmDevice &&
+                leds.map((led, index) => (
+                    <LED
+                        led={led}
+                        ledModule={npmDevice.ledModule[index]}
+                        key={`LED${1 + index}`}
                         disabled={disabled}
                     />
                 ))}
