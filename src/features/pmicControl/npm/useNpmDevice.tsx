@@ -54,6 +54,7 @@ import {
     setOnBoardLoad,
     setPmicState,
     setPOFs,
+    setPollingEnabled,
     setPowerId,
     setResetConfig,
     setStoredBatterModel,
@@ -374,6 +375,12 @@ export default () => {
             releaseAll.push(
                 npmDevice.onErrorLogs(payload => {
                     dispatch(setErrorLogs(payload));
+                }),
+            );
+
+            releaseAll.push(
+                npmDevice.onPollingEnabledUpdate(payload => {
+                    dispatch(setPollingEnabled(payload));
                 }),
             );
 
