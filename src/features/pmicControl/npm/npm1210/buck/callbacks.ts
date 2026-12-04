@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { parseLogData } from '../../pmicHelpers';
-import { type Buck, type ModuleParams } from '../../types';
 import {
-    parseFloatFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseLogData,
+    parseOnOff,
+    parseToFloat,
+    toRegex,
+} from '../../pmicHelpers';
+import { type Buck, type ModuleParams } from '../../types';
 import {
     type AlternateVOutControl,
     iLimFicrLvlKeys,
@@ -36,9 +39,9 @@ export default (
         return [];
     }
 
-    const callbacks = [];
+    const cleanupCallbacks = [];
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.onShellLoggingEvent(logEvent => {
             parseLogData(logEvent, loggingEvent => {
                 if (loggingEvent.module !== 'module_pmic') {
@@ -65,12 +68,12 @@ export default (
         }),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck voutselctrl (get|set)',
-            res => {
+            toRegex('npm12xx buck voutselctrl', true, undefined, '(\\w+)'),
+            msg => {
                 let update: Partial<Buck> = {};
-                switch (parseValueFromCmdReply(res)?.toLowerCase()) {
+                switch (parseColonBasedAnswer(msg)?.toLowerCase()) {
                     case 'gpio':
                         update = { alternateVOutControl: 'GPIO' };
                         break;
@@ -83,63 +86,61 @@ export default (
                     default:
                         return;
                 }
-
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     update,
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck pulldown (get|set)',
+            toRegex('npm12xx buck pulldown', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg);
-                const activeDischargeResistance = pullDownResKeys.find(
-                    v => v === res,
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = pullDownResKeys.find(
+                    v => v.toLowerCase() === res,
                 );
-                if (activeDischargeResistance === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        activeDischargeResistance,
+                        activeDischargeResistance: value,
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck vout software (get|set) 1',
+            toRegex('npm12xx buck vout software', true, 1),
             res => {
-                const alternateVOut = parseFloatFromCmdReply(res);
-                if (alternateVOut === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        alternateVOut,
+                        alternateVOut: parseToFloat(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck voutsel (get|set)',
+            toRegex('npm12xx buck voutsel', true, undefined, '(\\w+)'),
             res => {
                 let alternateVOutControl: AlternateVOutControl = 'OFF';
-
-                switch (parseValueFromCmdReply(res)?.toLowerCase()) {
+                switch (parseColonBasedAnswer(res)?.toLowerCase()) {
                     case 'vout1':
                         alternateVOutControl = 'OFF';
                         break;
@@ -149,7 +150,6 @@ export default (
                     default:
                         return;
                 }
-
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -158,55 +158,53 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck passthrough (get|set)',
+            toRegex('npm12xx buck passthrough', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        automaticPassthrough: enabled,
+                        automaticPassthrough: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck enable (get|set)',
+            toRegex('npm12xx buck enable', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        enabled,
+                        enabled: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck pwrmode (get|set)',
+            toRegex('npm12xx buck pwrmode', true, undefined, '(\\w+)'),
             msg => {
-                const result = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const modeControl = modeControlKeys.find(
-                    v => v.toLowerCase() === result,
+                    v => v.toLowerCase() === res,
                 );
-                if (modeControl === undefined) return;
+                if (modeControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -215,19 +213,21 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck enablectrl (get|set)',
+            toRegex('npm12xx buck enablectrl', true, undefined, '(\\w+)'),
             msg => {
-                const result = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const onOffControl = onOffControlKeys.find(
-                    v => v.toLowerCase() === result,
+                    v => v.toLowerCase() === res,
                 );
-                if (onOffControl === undefined) return;
+                if (onOffControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -236,18 +236,18 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck peakilim (get|set)',
+            toRegex('npm12xx buck peakilim', true, undefined, '(\\w+)'),
             msg => {
-                const iLimRes = parseValueFromCmdReply(msg)
+                const iLimRes = parseColonBasedAnswer(msg)
                     ?.split(',')[0]
                     ?.toLowerCase();
-                const iLimFicrRes = parseValueFromCmdReply(msg)
+                const iLimFicrRes = parseColonBasedAnswer(msg)
                     ?.split(',')[1]
                     ?.toLowerCase();
                 const peakCurrentLimit = iLimLvlKeys.find(
@@ -270,54 +270,50 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck autopull (get|set)',
+            toRegex('npm12xx buck autopull', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        quickVOutDischarge: enabled,
+                        quickVOutDischarge: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck scprotect (get|set)',
+            toRegex('npm12xx buck scprotect', true, undefined, onOffRegex),
             res => {
-                const enabled = parseOnOffFromCmdReply(res);
-                if (enabled === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        shortCircuitProtection: enabled,
+                        shortCircuitProtection: parseOnOff(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck softstartilim (get|set)',
+            toRegex('npm12xx buck softstartilim', true, undefined, '(\\w+)'),
             msg => {
-                const iLimRes = parseValueFromCmdReply(msg)
+                const iLimRes = parseColonBasedAnswer(msg)
                     ?.split(',')[0]
                     ?.toLowerCase();
-                const iLimFicrRes = parseValueFromCmdReply(msg)
+                const iLimFicrRes = parseColonBasedAnswer(msg)
                     ?.split(',')[1]
                     ?.toLowerCase();
                 const softStartPeakCurrentLimit = iLimStartLvlKeys.find(
@@ -340,18 +336,18 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck bias lp (get|set)',
+            toRegex('npm12xx buck bias lp', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)
+                const res = parseColonBasedAnswer(msg)
                     ?.split(',')[0]
                     ?.toLowerCase();
-                const ficrRes = parseValueFromCmdReply(msg)
+                const ficrRes = parseColonBasedAnswer(msg)
                     ?.split(',')[1]
                     ?.toLowerCase();
                 const vOutComparatorBiasCurrentLPMode =
@@ -374,18 +370,18 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck bias ulp (get|set)',
+            toRegex('npm12xx buck bias ulp', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)
+                const res = parseColonBasedAnswer(msg)
                     ?.split(',')[0]
                     ?.toLowerCase();
-                const ficrRes = parseValueFromCmdReply(msg)
+                const ficrRes = parseColonBasedAnswer(msg)
                     ?.split(',')[1]
                     ?.toLowerCase();
                 const vOutComparatorBiasCurrentULPMode =
@@ -408,38 +404,37 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck vout software (get|set) 0',
+            toRegex('npm12xx buck vout software', true, 0),
             res => {
-                const vOutNormal = parseFloatFromCmdReply(res);
-                if (vOutNormal === undefined) return;
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
-                        vOutNormal,
+                        vOutNormal: parseToFloat(res),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx buck ripple (get|set)',
+            toRegex('npm12xx buck ripple', true, undefined, '(\\w+)'),
             msg => {
-                const result = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const vOutRippleControl = vOutRippleControlKeys.find(
-                    v => v.toLowerCase() === result,
+                    v => v.toLowerCase() === res,
                 );
-                if (vOutRippleControl === undefined) return;
-
+                if (vOutRippleControl === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Buck>(
                     'onBuckUpdate',
                     {
@@ -448,9 +443,9 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
-    return callbacks;
+    return cleanupCallbacks;
 };
