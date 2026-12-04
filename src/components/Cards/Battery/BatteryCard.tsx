@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
+    Button,
     Card,
     NumberInput,
     Toggle,
@@ -130,6 +131,7 @@ export default ({ disabled }: BatteryCardProperties) => {
                         </div>
                     )
             }
+
             {npmDevice?.fuelGaugeModule &&
                 npmDevice.fuelGaugeModule.ranges.samplingInterval && (
                     <NumberInput
@@ -150,6 +152,19 @@ export default ({ disabled }: BatteryCardProperties) => {
                         value={internalSamplingRate}
                     />
                 )}
+
+            {npmDevice?.fuelGaugeModule && (
+                <Button
+                    className="tw-w-full"
+                    disabled={disabled}
+                    onClick={() => {
+                        npmDevice?.fuelGaugeModule?.actions.reset();
+                    }}
+                    variant="secondary"
+                >
+                    Re-initialize Fuel Gauge
+                </Button>
+            )}
         </Card>
     );
 };
