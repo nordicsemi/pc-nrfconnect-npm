@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type LED, type ModuleParams } from '../../types';
 import {
-    parseIntFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    parseToNumber,
+    toRegex,
+} from '../../pmicHelpers';
+import { type LED, type ModuleParams } from '../../types';
 import { configCardIndex, driveKeys, modeKeys, pwmFreqKeys } from './types';
 
 export default (
@@ -26,89 +29,83 @@ export default (
     if (index === configCardIndex) {
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led blink continuous (get|set)',
+                toRegex(
+                    'npm12xx led blink continuous',
+                    true,
+                    undefined,
+                    onOffRegex,
+                ),
                 msg => {
-                    const blinkContinuous = parseOnOffFromCmdReply(msg);
-                    if (blinkContinuous === undefined) {
-                        return;
-                    }
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            blinkContinuous,
+                            blinkContinuous: parseOnOff(msg),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led blink double (get|set)',
+                toRegex(
+                    'npm12xx led blink double',
+                    true,
+                    undefined,
+                    onOffRegex,
+                ),
                 msg => {
-                    const blinkDouble = parseOnOffFromCmdReply(msg);
-                    if (blinkDouble === undefined) {
-                        return;
-                    }
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            blinkDouble,
+                            blinkDouble: parseOnOff(msg),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led blink timeoff (get|set)',
+                toRegex('npm12xx led blink timeoff', true),
                 msg => {
-                    const blinkTimeOff = parseIntFromCmdReply(msg);
-                    if (blinkTimeOff === undefined) {
-                        return;
-                    }
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            blinkTimeOff,
+                            blinkTimeOff: parseToNumber(msg),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led blink timeon (get|set)',
-                msg => {
-                    const blinkTimeOn = parseIntFromCmdReply(msg);
-                    if (blinkTimeOn === undefined) {
-                        return;
-                    }
+                toRegex('npm12xx led blink timeon', true),
+                res => {
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            blinkTimeOn,
+                            blinkTimeOn: parseToNumber(res),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led pwmfreq (get|set)',
+                toRegex('npm12xx led pwmfreq', true),
                 msg => {
-                    const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                    const res = parseColonBasedAnswer(msg)?.toLowerCase();
                     const pwmFrequency = pwmFreqKeys.find(
                         v => v.toLowerCase() === res,
                     );
@@ -123,35 +120,31 @@ export default (
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                'npm12xx led phaseshift (get|set)',
-                msg => {
-                    const rgbPhaseShifting = parseOnOffFromCmdReply(msg);
-                    if (rgbPhaseShifting === undefined) {
-                        return;
-                    }
+                toRegex('npm12xx led phaseshift', true, undefined, onOffRegex),
+                res => {
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            rgbPhaseShifting,
+                            rgbPhaseShifting: parseOnOff(res),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
     } else {
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                `npm12xx led drive (get|set) ${index}`,
+                toRegex('npm12xx led drive', true, index, '(\\w+)'),
                 msg => {
-                    const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                    const res = parseColonBasedAnswer(msg)?.toLowerCase();
                     const drive = driveKeys.find(v => v.toLowerCase() === res);
                     if (drive === undefined) {
                         return;
@@ -164,35 +157,31 @@ export default (
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                `npm12xx led duty (get|set) ${index}`,
+                toRegex('npm12xx led duty', true, index),
                 msg => {
-                    const dutyCycle = parseIntFromCmdReply(msg);
-                    if (dutyCycle === undefined) {
-                        return;
-                    }
                     eventEmitter.emitPartialEvent<LED>(
                         'onLEDUpdate',
                         {
-                            dutyCycle,
+                            dutyCycle: parseToNumber(msg),
                         },
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
 
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
-                `npm12xx led mode (get|set) ${index}`,
+                toRegex('npm12xx led mode', true, index, '(\\w+)'),
                 msg => {
-                    const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                    const res = parseColonBasedAnswer(msg)?.toLowerCase();
                     const mode = modeKeys.find(v => v.toLowerCase() === res);
                     if (mode === undefined) {
                         return;
@@ -205,7 +194,7 @@ export default (
                         index,
                     );
                 },
-                () => {},
+                noop,
             ),
         );
     }
