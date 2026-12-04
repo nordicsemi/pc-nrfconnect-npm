@@ -672,20 +672,15 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            toRegex(
-                'npm12xx charger voltage trickle',
-                true,
-                undefined,
-                '(\\w+)',
-            ),
+            toRegex('npm12xx charger voltage trickle', true),
             msg => {
-                const res = parseFloat(msg);
-                const vTrickleFast = vTrickleLvlKeys.find(v => v === res);
-                if (vTrickleFast === undefined) {
+                const res = parseToFloat(msg);
+                const value = vTrickleLvlKeys.find(v => v === res);
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTrickleFast,
+                    vTrickleFast: value,
                 });
             },
             noop,
