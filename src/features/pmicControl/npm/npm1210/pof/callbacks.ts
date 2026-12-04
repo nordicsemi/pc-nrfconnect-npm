@@ -4,8 +4,13 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import {
+    noop,
+    parseColonBasedAnswer,
+    parseToFloat,
+    toRegex,
+} from '../../pmicHelpers';
 import { type ModuleParams, type POF } from '../../types';
-import { parseFloatFromCmdReply, parseValueFromCmdReply } from '../helpers';
 
 export default (
     eventEmitter: ModuleParams['eventEmitter'],
@@ -19,10 +24,15 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl pof status get',
-            msg => {
+            toRegex(
+                'npm12xx reset_ctrl pof status get',
+                false,
+                undefined,
+                '(\\w+)',
+            ),
+            res => {
                 const pofUpdate: Partial<POF> = {};
-                switch (parseValueFromCmdReply(msg)?.toLowerCase()) {
+                switch (parseColonBasedAnswer(res)?.toLowerCase()) {
                     case 'no_warning':
                         pofUpdate.warnActive = false;
                         break;
@@ -34,39 +44,31 @@ export default (
                 }
                 eventEmitter.emitPartialEvent<POF>('onPOFUpdate', pofUpdate);
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl pof reset_threshold (get|set)',
-            msg => {
-                const resetThreshold = parseFloatFromCmdReply(msg);
-                if (resetThreshold === undefined) {
-                    return;
-                }
+            toRegex('npm12xx reset_ctrl pof reset_threshold', true),
+            res => {
                 eventEmitter.emitPartialEvent<POF>('onPOFUpdate', {
-                    resetThreshold,
+                    resetThreshold: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl pof warn_threshold (get|set)',
-            msg => {
-                const warnThreshold = parseFloatFromCmdReply(msg);
-                if (warnThreshold === undefined) {
-                    return;
-                }
+            toRegex('npm12xx reset_ctrl pof warn_threshold', true),
+            res => {
                 eventEmitter.emitPartialEvent<POF>('onPOFUpdate', {
-                    warnThreshold,
+                    warnThreshold: parseToFloat(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
