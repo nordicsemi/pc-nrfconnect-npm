@@ -4,19 +4,23 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { parseBatteryModel, parseLogData, toRegex } from '../../pmicHelpers';
+import {
+    noop,
+    onOffRegex,
+    parseBatteryModel,
+    parseColonBasedAnswer,
+    parseLogData,
+    parseOnOff,
+    parseToFloat,
+    parseToNumber,
+    toRegex,
+} from '../../pmicHelpers';
 import {
     type BatteryHealthProfileLoadUpdate,
     type FuelGauge,
     type ModuleParams,
     type ProfileDownload,
 } from '../../types';
-import {
-    parseFloatFromCmdReply,
-    parseIntFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
 import type FuelGaugeModule from '.';
 import { type FuelGaugeGet } from './getters';
 
@@ -34,23 +38,23 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge (get|set)',
+            toRegex('fuel_gauge', true, undefined, '(1|0)'),
             msg => {
-                const value = parseIntFromCmdReply(msg);
+                const value = parseToNumber(msg);
                 if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<FuelGauge>('onFuelGauge', {
-                    enabled: value > 0,
+                    enabled: value === 1,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge model download begin',
+            toRegex('fuel_gauge model download begin'),
             () => shellParser?.setShellEchos(false),
             () => shellParser?.setShellEchos(true),
         ),
@@ -58,9 +62,9 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge model (get|set "[^"]*")',
+            toRegex('fuel_gauge model', true, undefined, '"[^"]*"'),
             msg => {
-                const res = parseValueFromCmdReply(msg);
+                const res = parseColonBasedAnswer(msg);
                 if (res === undefined) {
                     return;
                 }
@@ -69,24 +73,24 @@ export default (
                     parseBatteryModel(res),
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge model store',
+            toRegex('fuel_gauge model store'),
             () => {
                 get.storedBatteryModel();
                 get.activeBatteryModel();
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge model list',
+            toRegex('fuel_gauge model list'),
             res => {
                 const models = res.split('Battery models stored in database:');
                 if (models.length < 2) {
@@ -100,7 +104,7 @@ export default (
                     list.filter(item => item != null),
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
@@ -168,10 +172,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.profileDownloadInProgress) {
                     fuelGaugeModule.profileDownloadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: ProfileDownload = {
                         state: 'applied',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onProfileDownloadUpdate',
@@ -183,10 +186,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.profileDownloadInProgress) {
                     fuelGaugeModule.profileDownloadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: ProfileDownload = {
                         state: 'failed',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onProfileDownloadUpdate',
@@ -204,10 +206,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.profileDownloadInProgress) {
                     fuelGaugeModule.profileDownloadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: ProfileDownload = {
                         state: 'aborted',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onProfileDownloadUpdate',
@@ -220,10 +221,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.profileDownloadInProgress) {
                     fuelGaugeModule.profileDownloadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: ProfileDownload = {
                         state: 'failed',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onProfileDownloadUpdate',
@@ -242,10 +242,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.batteryHealthProfileLoadInProgress) {
                     fuelGaugeModule.batteryHealthProfileLoadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: BatteryHealthProfileLoadUpdate = {
                         state: 'aborted',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onLoadBatteryHealthProfileUpdate',
@@ -258,10 +257,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.batteryHealthProfileLoadInProgress) {
                     fuelGaugeModule.batteryHealthProfileLoadInProgress = false;
-                    const res = parseValueFromCmdReply(msg) ?? '';
                     const profileDownload: BatteryHealthProfileLoadUpdate = {
                         state: 'failed',
-                        alertMessage: res,
+                        alertMessage: parseColonBasedAnswer(msg) ?? '',
                     };
                     eventEmitter.emit(
                         'onLoadBatteryHealthProfileUpdate',
@@ -280,9 +278,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.batteryHealthProfileLoadInProgress) {
                     fuelGaugeModule.batteryHealthProfileLoadInProgress = false;
-                    const latestResult =
-                        parseValueFromCmdReply(msg.split('\n').at(-1) ?? msg) ??
-                        '';
+                    const latestResult = parseColonBasedAnswer(
+                        msg.split('\n').at(-1) ?? msg,
+                    );
                     const profileDownload: BatteryHealthProfileLoadUpdate = {
                         state: 'applied',
                         alertMessage: latestResult,
@@ -297,9 +295,9 @@ export default (
             msg => {
                 if (fuelGaugeModule.batteryHealthProfileLoadInProgress) {
                     fuelGaugeModule.batteryHealthProfileLoadInProgress = false;
-                    const latestResult =
-                        parseValueFromCmdReply(msg.split('\n').at(-1) ?? msg) ??
-                        '';
+                    const latestResult = parseColonBasedAnswer(
+                        msg.split('\n').at(-1) ?? msg,
+                    );
                     const profileDownload: BatteryHealthProfileLoadUpdate = {
                         state: 'failed',
                         alertMessage: latestResult,
@@ -316,7 +314,7 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge state download begin',
+            toRegex('fuel_gauge state download begin'),
             () => shellParser?.setShellEchos(false),
             () => shellParser?.setShellEchos(true),
         ),
@@ -324,58 +322,53 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge health enable (get|set)',
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('fuel_gauge health enable', true, undefined, onOffRegex),
+            res =>
                 eventEmitter.emitPartialEvent<FuelGauge>('onFuelGauge', {
-                    batteryHealthEnabled: value,
-                });
-            },
-            () => {},
+                    batteryHealthEnabled: parseOnOff(res),
+                }),
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge health replacement_detection (get|set)',
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex(
+                'fuel_gauge health replacement_detection',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res =>
                 eventEmitter.emitPartialEvent<FuelGauge>('onFuelGauge', {
-                    batteryReplacementDetection: value,
-                });
-            },
-            () => {},
+                    batteryReplacementDetection: parseOnOff(res),
+                }),
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge health quick_convergence (get|set)',
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex(
+                'fuel_gauge health quick_convergence',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res =>
                 eventEmitter.emitPartialEvent<FuelGauge>('onFuelGauge', {
-                    quickConvergenceMode: value,
-                });
-            },
-            () => {},
+                    quickConvergenceMode: parseOnOff(res),
+                }),
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'fuel_gauge health rated_min_capacity (get|set)',
+            toRegex('fuel_gauge health rated_min_capacity', true),
             msg => {
-                const value = parseFloatFromCmdReply(msg);
-                if (value === undefined) {
+                const value = parseToFloat(msg);
+                if (Number.isNaN(value)) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<FuelGauge>('onFuelGauge', {
@@ -384,7 +377,7 @@ export default (
                     ),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 

@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import { parseColonBasedAnswer } from '../../pmicHelpers';
 import {
     type BatteryHealthProfileLoadUpdate,
     type ModuleParams,
     type ProfileDownload,
 } from '../../types';
-import { parseValueFromCmdReply } from '../helpers';
 import type FuelGaugeModule from '.';
 import { FuelGaugeGet } from './getters';
 
@@ -151,7 +151,7 @@ export class FuelGaugeActions {
                         if (this.fuelGaugeModule.profileDownloadInProgress) {
                             this.fuelGaugeModule.profileDownloadInProgress = false;
                             this.fuelGaugeModule.profileDownloadAborting = false;
-                            const res = parseValueFromCmdReply(msg) ?? '';
+                            const res = parseColonBasedAnswer(msg) ?? '';
                             const profileDownload: ProfileDownload = {
                                 state: 'failed',
                                 alertMessage: res,
