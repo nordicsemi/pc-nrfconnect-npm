@@ -12,6 +12,7 @@ import {
     NumberInput,
     SidePanel,
     StartStopButton,
+    Toggle,
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 import {
@@ -26,6 +27,7 @@ import {
     getFuelGaugeReportingRate,
     getNpmDevice,
     getPmicState,
+    getPollingEnabled,
     setEventRecordingPath,
     stopEventRecording,
 } from '../../features/pmicControl/pmicControlSlice';
@@ -45,6 +47,7 @@ export default () => {
     const npmDevice = useSelector(getNpmDevice);
     const shellParser = useSelector(getShellParser);
     const pmicConnection = useSelector(getPmicState);
+    const pollingEnabled = useSelector(getPollingEnabled);
 
     const fuelGaugeReportingRate = useSelector(getFuelGaugeReportingRate);
     const [fuelGaugeReportingRateInternal, setFuelGaugeReportingRateInternal] =
@@ -180,6 +183,16 @@ export default () => {
                         pmicConnection === 'ek-disconnected' || uiDisabled
                     }
                 />
+                {npmDevice.setPollingEnabled &&
+                    pollingEnabled !== undefined && (
+                        <Toggle
+                            isToggled={pollingEnabled}
+                            label="Enable Polling"
+                            onToggle={value =>
+                                npmDevice.setPollingEnabled?.(value)
+                            }
+                        />
+                    )}
             </Group>
             <ConnectionStatus />
         </SidePanel>
