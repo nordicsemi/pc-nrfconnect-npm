@@ -545,7 +545,7 @@ export default (
                 '(\\w+)',
             ),
             msg => {
-                const res = parseFloat(msg);
+                const res = parseToFloat(msg);
                 const vTrickleFast = vTrickleLvlKeys.find(v => v === res);
                 if (vTrickleFast === undefined) {
                     return;
