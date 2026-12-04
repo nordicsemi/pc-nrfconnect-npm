@@ -4,8 +4,14 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import {
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    toRegex,
+} from '../../pmicHelpers';
 import { type LowPowerConfig, type ModuleParams } from '../../types';
-import { parseOnOffFromCmdReply, parseValueFromCmdReply } from '../helpers';
 import {
     shipVBusFiltDisable,
     shipVBusFiltKeys,
@@ -34,21 +40,22 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl (ship_mode set on|vbat state set hibernate)',
+            toRegex(
+                'npm12xx low_power_ctrl (ship_mode set on|vbat state set hibernate)',
+            ),
             () => {
                 eventEmitter.emit('onReboot', true);
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus status get',
+            toRegex('npm12xx low_power_ctrl vbus status get'),
             res => {
                 const update: Partial<LowPowerConfig> = {};
-
-                const commaSeparated = parseValueFromCmdReply(res)
+                const commaSeparated = parseColonBasedAnswer(res)
                     ?.toLowerCase()
                     .split(',');
                 commaSeparated?.forEach(value => {
@@ -65,151 +72,180 @@ export default (
                             break;
                     }
                 });
-
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     update,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld hibernate_wakeup (get|set)',
-            msg => {
-                const hibernateWakeupByButton = parseOnOffFromCmdReply(msg);
-                if (hibernateWakeupByButton === undefined) {
-                    return;
-                }
+            toRegex(
+                'npm12xx low_power_ctrl shphld hibernate_wakeup',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        hibernateWakeupByButton,
+                        hibernateWakeupByButton: parseOnOff(res),
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus shipfilt (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl vbus shipfilt',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const shipVBusFilt = shipVBusFiltKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = shipVBusFiltKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (shipVBusFilt === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        shipVBusFilt,
+                        shipVBusFilt: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus shipfiltset (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl vbus shipfiltset',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const shipVBusFiltTime = shipVBusFiltTimeKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = shipVBusFiltTimeKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (shipVBusFiltTime === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        shipVBusFiltTime,
+                        shipVBusFiltTime: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld delaysel (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl shphld delaysel',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const shpHldSlideSwitchDelay = shpHldSlideSwitchDelayKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = shpHldSlideSwitchDelayKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (shpHldSlideSwitchDelay === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        shpHldSlideSwitchDelay,
+                        shpHldSlideSwitchDelay: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld polltime (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl shphld polltime',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const shpHldSlideSwitchPollTime =
-                    shpHldSlideSwitchPollTimeKeys.find(
-                        v => v.toLowerCase() === res,
-                    );
-                if (shpHldSlideSwitchPollTime === undefined) {
-                    return;
-                }
-                eventEmitter.emitPartialEvent<LowPowerConfig>(
-                    'onLowPowerUpdate',
-                    {
-                        shpHldSlideSwitchPollTime,
-                    },
-                );
-            },
-            () => {},
-        ),
-    );
-
-    cleanupCallbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld slider (get|set)',
-            msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const shpHldSlider = shpHldSliderKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = shpHldSlideSwitchPollTimeKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (shpHldSlider === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        shpHldSlider,
+                        shpHldSlideSwitchPollTime: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld type (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl shphld slider',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = shpHldSliderKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (value === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<LowPowerConfig>(
+                    'onLowPowerUpdate',
+                    {
+                        shpHldSlider: value,
+                    },
+                );
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm12xx low_power_ctrl shphld type',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = shpHldTypeKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -227,15 +263,20 @@ export default (
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg suspendpin pull (get|set)',
+            toRegex(
+                'npm12xx sysreg suspendpin pull',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const value = parseValueFromCmdReply(msg)?.toLowerCase();
+                const value = parseColonBasedAnswer(msg)?.toLowerCase();
                 const update: Partial<LowPowerConfig> = {};
                 switch (value) {
                     case 'nopull':
@@ -252,111 +293,128 @@ export default (
                     update,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl shphld debounce (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl shphld debounce',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const timeToActive = timeToActiveKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = timeToActiveKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (timeToActive === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        timeToActive,
+                        timeToActive: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus hibernate_wait (get|set)',
-            msg => {
-                const vbusHibernateWait = parseOnOffFromCmdReply(msg);
-                if (vbusHibernateWait === undefined) {
-                    return;
-                }
+            toRegex(
+                'npm12xx low_power_ctrl vbus hibernate_wait',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        vbusHibernateWait,
+                        vbusHibernateWait: parseOnOff(res),
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus standbyctrl (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl vbus standbyctrl',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vbusStandbyCtrl = vBusStandbyCtrlKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusStandbyCtrlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vbusStandbyCtrl === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        vbusStandbyCtrl,
+                        vbusStandbyCtrl: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus standbysel (get|set)',
+            toRegex(
+                'npm12xx low_power_ctrl vbus standbysel',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vbusStandbySel = vBusStandbySelKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusStandbySelKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vbusStandbySel === undefined) {
+                if (value === undefined) {
                     return;
                 }
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        vbusStandbySel,
+                        vbusStandbySel: value,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx low_power_ctrl vbus standby_wait (get|set)',
-            msg => {
-                const vbusStandbyWait = parseOnOffFromCmdReply(msg);
-                if (vbusStandbyWait === undefined) {
-                    return;
-                }
+            toRegex(
+                'npm12xx low_power_ctrl vbus standby_wait',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
                 eventEmitter.emitPartialEvent<LowPowerConfig>(
                     'onLowPowerUpdate',
                     {
-                        vbusStandbyWait,
+                        vbusStandbyWait: parseOnOff(res),
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
