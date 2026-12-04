@@ -22,7 +22,7 @@ describe('PMIC 1210 - Setters Offline tests', () => {
     });
 
     test('Set setChargerIChg', async () => {
-        await pmic.chargerModule?.set.iChg(3, false, true);
+        await pmic.chargerModule?.set.iChg(3);
 
         expect(mockOnChargerUpdate).toBeCalledTimes(1);
         expect(mockOnChargerUpdate).toBeCalledWith({ iChg: 3 });
