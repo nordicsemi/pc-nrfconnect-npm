@@ -4,8 +4,14 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import {
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    toRegex,
+} from '../../pmicHelpers';
 import { type ModuleParams, type ResetConfig } from '../../types';
-import { parseOnOffFromCmdReply, parseValueFromCmdReply } from '../helpers';
 import {
     longPressResetDebounceKeys,
     longPressResetDebounceSelDisabled,
@@ -25,9 +31,14 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl long_press_reset debounce (get|set)',
+            toRegex(
+                'npm12xx reset_ctrl long_press_reset debounce',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = longPressResetDebounceKeys.find(
                     v => v.toLowerCase() === res,
                 );
@@ -38,31 +49,37 @@ export default (
                     longPressResetDebounce: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl long_press_reset enable (get|set)',
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex(
+                'npm12xx reset_ctrl long_press_reset enable',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
                 eventEmitter.emitPartialEvent<ResetConfig>('onResetUpdate', {
-                    longPressResetEnable: value,
+                    longPressResetEnable: parseOnOff(res),
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl long_press_reset pinsel (get|set)',
+            toRegex(
+                'npm12xx reset_ctrl long_press_reset pinsel',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = longPressResetPinSelKeys.find(
                     v => v.toLowerCase() === res,
                 );
@@ -75,15 +92,20 @@ export default (
                     longPressResetPinSel: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx reset_ctrl powerdown_wait (get|set)',
+            toRegex(
+                'npm12xx reset_ctrl powerdown_wait',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = powerDownWaitKeys.find(
                     v => v.toLowerCase() === res,
                 );
@@ -94,7 +116,7 @@ export default (
                     powerDownWait: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
