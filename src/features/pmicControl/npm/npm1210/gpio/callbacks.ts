@@ -4,8 +4,14 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import {
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    toRegex,
+} from '../../pmicHelpers';
 import { type GPIO, type ModuleParams } from '../../types';
-import { parseOnOffFromCmdReply, parseValueFromCmdReply } from '../helpers';
 import {
     driveKeys,
     isInputMode,
@@ -28,29 +34,25 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio debounce (get|set) ${index}`,
+            toRegex('npm12xx gpio debounce', true, index, onOffRegex),
             msg => {
-                const debounce = parseOnOffFromCmdReply(msg);
-                if (debounce === undefined) {
-                    return;
-                }
                 eventEmitter.emitPartialEvent<GPIO>(
                     'onGPIOUpdate',
                     {
-                        debounce,
+                        debounce: parseOnOff(msg),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio drive (get|set) ${index}`,
+            toRegex('npm12xx gpio drive', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const drive = driveKeys.find(v => v.toLowerCase() === res);
                 if (drive === undefined) {
                     return;
@@ -63,15 +65,15 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio function (get|set) ${index}`,
+            toRegex('npm12xx gpio function', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const mode = modeKeysForIndex(index).find(
                     v => v.toLowerCase() === res,
                 );
@@ -91,35 +93,31 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio opendrain (get|set) ${index}`,
+            toRegex('npm12xx gpio opendrain', true, index, onOffRegex),
             msg => {
-                const openDrain = parseOnOffFromCmdReply(msg);
-                if (openDrain === undefined) {
-                    return;
-                }
                 eventEmitter.emitPartialEvent<GPIO>(
                     'onGPIOUpdate',
                     {
-                        openDrain,
+                        openDrain: parseOnOff(msg),
                     },
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio polarity (get|set) ${index}`,
+            toRegex('npm12xx gpio polarity', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const polarity = polarityKeys.find(
                     v => v.toLowerCase() === res,
                 );
@@ -134,15 +132,15 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            `npm12xx gpio pull (get|set) ${index}`,
+            toRegex('npm12xx gpio pull', true, index, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const pull = pullKeys.find(v => v.toLowerCase() === res);
                 if (pull === undefined) {
                     return;
@@ -155,7 +153,7 @@ export default (
                     index,
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
