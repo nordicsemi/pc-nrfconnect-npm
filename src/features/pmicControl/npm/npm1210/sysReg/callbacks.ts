@@ -6,9 +6,13 @@
 
 import { logger } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
-import { parseLogData } from '../../pmicHelpers';
+import {
+    noop,
+    parseColonBasedAnswer,
+    parseLogData,
+    toRegex,
+} from '../../pmicHelpers';
 import { type ModuleParams, type SysReg } from '../../types';
-import { parseValueFromCmdReply } from '../helpers';
 import { type SysRegGet } from './getters';
 import {
     vBusDpmKeys,
@@ -29,79 +33,100 @@ export default (
         return [];
     }
 
-    const callbacks = [];
+    const cleanupCallbacks = [];
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusdpm (get|set)',
+            toRegex('npm12xx sysreg vbusdpm', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusDpm = vBusDpmKeys.find(v => v.toLowerCase() === res);
-                if (vBusDpm === undefined) return;
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusDpmKeys.find(v => v.toLowerCase() === res);
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusDpm,
+                    vBusDpm: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim software (get|set)',
+            toRegex(
+                'npm12xx sysreg vbusilim software',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusILim = vBusILimKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusILimKeys.find(v => v.toLowerCase() === res);
+                if (value === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
+                    vBusILim: value,
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm12xx sysreg vbusilim pingnd',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusILim0And1PinGndSelKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vBusILim === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusILim,
+                    vBusILim0And1PinGndSel: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim pingnd (get|set)',
+            toRegex(
+                'npm12xx sysreg vbusilim pinmap',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusILim0And1PinGndSel = vBusILim0And1PinGndSelKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusILim0And1PinMapKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vBusILim0And1PinGndSel === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusILim0And1PinGndSel,
+                    vBusILim0And1PinMap: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim pinmap (get|set)',
+            toRegex('npm12xx sysreg vbusilim pull', true, 0, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusILim0And1PinMap = vBusILim0And1PinMapKeys.find(
-                    v => v.toLowerCase() === res,
-                );
-                if (vBusILim0And1PinMap === undefined) return;
-                eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusILim0And1PinMap,
-                });
-            },
-            () => {},
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim pull (get|set) 0',
-            msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const sysReg: Partial<SysReg> = {};
                 switch (res) {
                     case 'nopull':
@@ -115,15 +140,15 @@ export default (
                 }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', sysReg);
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim pull (get|set) 1',
+            toRegex('npm12xx sysreg vbusilim pull', true, 1, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const sysReg: Partial<SysReg> = {};
                 switch (res) {
                     case 'nopull':
@@ -137,53 +162,67 @@ export default (
                 }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', sysReg);
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim enablectrl (get|set)',
+            toRegex(
+                'npm12xx sysreg vbusilim enablectrl',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusILimControl = vBusILimControlKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusILimControlKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vBusILimControl === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusILimControl,
+                    vBusILimControl: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg pgpin (get|set)',
+            toRegex('npm12xx sysreg pgpin', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
-                const vBusPGPinSel = vBusPGPinSelKeys.find(
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const value = vBusPGPinSelKeys.find(
                     v => v.toLowerCase() === res,
                 );
-                if (vBusPGPinSel === undefined) return;
+                if (value === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', {
-                    vBusPGPinSel,
+                    vBusPGPinSel: value,
                 });
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbusilim status get',
+            toRegex(
+                'npm12xx sysreg vbusilim status get',
+                false,
+                undefined,
+                '(\\w+)',
+            ),
             msg => {
                 const sysReg: Partial<SysReg> = {
                     vBusILimControl: 'software',
                     vBusILimSoftwareControlDisabled: false,
                 };
-                const res = parseValueFromCmdReply(msg)?.split('|');
+                const res = parseColonBasedAnswer(msg)?.split('|');
                 const vBusILimSource = vBusILimSourceKeys.find(
                     v => v.toLowerCase() === res?.[0]?.toLowerCase(),
                 );
@@ -206,20 +245,25 @@ export default (
                     vBusILimSource === 'pins';
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', sysReg);
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx sysreg vbus_status get',
-            msg => {
+            toRegex(
+                'npm12xx sysreg vbus_status get',
+                false,
+                undefined,
+                '(\\w+)',
+            ),
+            res => {
                 const sysReg: Partial<SysReg> = {
                     vBusGood: false,
                     vBusPresent: false,
                 };
 
-                const messageParts = parseValueFromCmdReply(msg)
+                const messageParts = parseColonBasedAnswer(res)
                     ?.toLowerCase()
                     .split(',');
                 messageParts?.forEach(part => {
@@ -239,11 +283,11 @@ export default (
 
                 eventEmitter.emitPartialEvent<SysReg>('onSysRegUpdate', sysReg);
             },
-            () => {},
+            noop,
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.onShellLoggingEvent(logEvent => {
             parseLogData(logEvent, loggingEvent => {
                 if (loggingEvent.module !== 'module_pmic_irq') {
@@ -284,5 +328,5 @@ export default (
         }),
     );
 
-    return callbacks;
+    return cleanupCallbacks;
 };
