@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type ModuleParams, type TimerConfig } from '../../types';
 import {
-    parseFloatFromCmdReply,
-    parseOnOffFromCmdReply,
-    parseValueFromCmdReply,
-} from '../helpers';
+    noop,
+    onOffRegex,
+    parseColonBasedAnswer,
+    parseOnOff,
+    parseToFloat,
+    toRegex,
+} from '../../pmicHelpers';
+import { type ModuleParams, type TimerConfig } from '../../types';
 import { modeKeys } from './types';
 
 export default (
@@ -24,28 +27,24 @@ export default (
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx timer state',
-            msg => {
-                const value = parseOnOffFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('npm12xx timer state', true, undefined, onOffRegex),
+            res => {
                 eventEmitter.emitPartialEvent<TimerConfig>(
                     'onTimerConfigUpdate',
                     {
-                        enabled: value,
+                        enabled: parseOnOff(res),
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx timer mode',
+            toRegex('npm12xx timer mode', true, undefined, '(\\w+)'),
             msg => {
-                const res = parseValueFromCmdReply(msg)?.toLowerCase();
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
                 const value = modeKeys.find(v => v.toLowerCase() === res);
                 if (value === undefined) {
                     return;
@@ -57,26 +56,22 @@ export default (
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
     cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            'npm12xx timer period',
-            msg => {
-                const value = parseFloatFromCmdReply(msg);
-                if (value === undefined) {
-                    return;
-                }
+            toRegex('npm12xx timer period', true),
+            res => {
                 eventEmitter.emitPartialEvent<TimerConfig>(
                     'onTimerConfigUpdate',
                     {
-                        period: value * 1000,
+                        period: parseToFloat(res) * 1000,
                     },
                 );
             },
-            () => {},
+            noop,
         ),
     );
 
