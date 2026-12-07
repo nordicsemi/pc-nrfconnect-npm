@@ -75,7 +75,7 @@ export default ({
                     label={
                         <DocumentationTooltip card={card} item="ShpHldType">
                             <div>
-                                <span className="overline-text">EN</span>
+                                <span className="tw-overline">EN</span>
                                 /SHPHLD Pin Configuration
                             </div>
                         </DocumentationTooltip>
