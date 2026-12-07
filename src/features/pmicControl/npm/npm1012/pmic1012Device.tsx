@@ -314,6 +314,10 @@ export default class Npm1012 extends BaseNpmDevice {
         });
     }
 
+    getPollingEnabled() {
+        this.sendCommand('npm_pmic_poll get');
+    }
+
     setPollingEnabled(value: boolean) {
         return new Promise<void>((resolve, reject) => {
             this.sendCommand(
