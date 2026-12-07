@@ -20,8 +20,6 @@ import {
     isFixedListRangeWithLabel,
 } from '../../../features/pmicControl/npm/types';
 
-import '../../Charger/charger.scss';
-
 interface PowerCardProperties {
     chargerModule: ChargerModule;
     charger: Charger;
@@ -426,7 +424,7 @@ export default ({
                                 >
                                     <>
                                         Enable{' '}
-                                        <span className="overline-text">
+                                        <span className="tw-overline">
                                             CHGEN
                                         </span>{' '}
                                         pin control
@@ -451,7 +449,7 @@ export default ({
                                 >
                                     <>
                                         Enable{' '}
-                                        <span className="overline-text">
+                                        <span className="tw-overline">
                                             CHGEN
                                         </span>{' '}
                                         pin Pull-down
