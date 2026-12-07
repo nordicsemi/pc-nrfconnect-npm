@@ -9,9 +9,13 @@ import BaseNpmDevice from '../basePmicDevice';
 import {
     isModuleDataPair,
     MAX_TIMESTAMP,
+    noop,
     NpmEventEmitter,
+    onOffRegex,
     parseLogData,
+    parseOnOff,
     parseToFloat,
+    toRegex,
 } from '../pmicHelpers';
 import {
     type AdcSample,
@@ -108,6 +112,16 @@ export default class Npm1210 extends BaseNpmDevice {
                         });
                     });
                 }),
+                shellParser.registerCommandCallback(
+                    toRegex('npm_pmic_poll', true, undefined, onOffRegex),
+                    res => {
+                        this.eventEmitter.emit(
+                            'onPollingEnabledUpdate',
+                            parseOnOff(res),
+                        );
+                    },
+                    noop,
+                ),
             );
         }
     }
@@ -284,6 +298,20 @@ export default class Npm1210 extends BaseNpmDevice {
                 },
                 undefined,
                 true,
+            );
+        });
+    }
+
+    getPollingEnabled() {
+        this.sendCommand('npm_pmic_poll get');
+    }
+
+    setPollingEnabled(value: boolean) {
+        return new Promise<void>((resolve, reject) => {
+            this.sendCommand(
+                `npm_pmic_poll set ${value ? 'on' : 'off'}`,
+                () => resolve(),
+                () => reject(),
             );
         });
     }
