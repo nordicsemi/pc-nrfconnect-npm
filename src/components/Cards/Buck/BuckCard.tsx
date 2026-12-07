@@ -76,12 +76,10 @@ export default ({
         },
     ];
 
-    const buckOnOffControlItems = buckModule.values
-        .onOffControl(buck.mode)
-        .map(item => ({
-            label: vSetWithSubscriptOrUnchanged(item.label),
-            value: item.value,
-        }));
+    const buckOnOffControlItems = buckModule.values.onOffControl.map(item => ({
+        label: vSetWithSubscriptOrUnchanged(item.label),
+        value: item.value,
+    }));
 
     const [internalVOut, setInternalVOut] = useState(buck.vOutNormal);
     const [internalRetVOut, setInternalRetVOut] = useState(buck.vOutRetention);
@@ -309,23 +307,15 @@ export default ({
                                     <span>BUCK Peak Current Limit</span>
                                 </DocumentationTooltip>
                             }
-                            items={buckModule.values.peakCurrentLimit(
-                                buck.peakCurrentLimitFicr,
-                            )}
+                            items={buckModule.values.peakCurrentLimit}
                             onSelect={item =>
                                 buckModule.set.peakCurrentLimit?.(item.value)
                             }
                             selectedItem={
-                                buckModule.values
-                                    .peakCurrentLimit(buck.peakCurrentLimitFicr)
-                                    .find(
-                                        item =>
-                                            item.value ===
-                                            buck.peakCurrentLimit,
-                                    ) ??
-                                buckModule.values.peakCurrentLimit(
-                                    buck.peakCurrentLimitFicr,
-                                )[0]
+                                buckModule.values.peakCurrentLimit.find(
+                                    item =>
+                                        item.value === buck.peakCurrentLimit,
+                                ) ?? buckModule.values.peakCurrentLimit[0]
                             }
                             disabled={disabled}
                         />
@@ -340,27 +330,19 @@ export default ({
                                     <span>Soft Start Peak Current Limit</span>
                                 </DocumentationTooltip>
                             }
-                            items={buckModule.values.softStartPeakCurrentLimit(
-                                buck.softStartPeakCurrentLimitFicr,
-                            )}
+                            items={buckModule.values.softStartPeakCurrentLimit}
                             onSelect={item =>
                                 buckModule.set.softStartPeakCurrentLimit?.(
                                     item.value,
                                 )
                             }
                             selectedItem={
-                                buckModule.values
-                                    .softStartPeakCurrentLimit(
-                                        buck.softStartPeakCurrentLimitFicr,
-                                    )
-                                    .find(
-                                        item =>
-                                            item.value ===
-                                            buck.softStartPeakCurrentLimit,
-                                    ) ??
-                                buckModule.values.softStartPeakCurrentLimit(
-                                    buck.softStartPeakCurrentLimitFicr,
-                                )[0]
+                                buckModule.values.softStartPeakCurrentLimit.find(
+                                    item =>
+                                        item.value ===
+                                        buck.softStartPeakCurrentLimit,
+                                ) ??
+                                buckModule.values.softStartPeakCurrentLimit[0]
                             }
                             disabled={disabled}
                         />
@@ -462,27 +444,23 @@ export default ({
                                     </span>
                                 </DocumentationTooltip>
                             }
-                            items={buckModule.values.vOutComparatorBiasCurrentLPMode(
-                                buck.vOutComparatorBiasCurrentLPModeFicr,
-                            )}
+                            items={
+                                buckModule.values
+                                    .vOutComparatorBiasCurrentLPMode
+                            }
                             onSelect={item =>
                                 buckModule.set.vOutComparatorBiasCurrentLPMode?.(
                                     item.value,
                                 )
                             }
                             selectedItem={
+                                buckModule.values.vOutComparatorBiasCurrentLPMode.find(
+                                    item =>
+                                        item.value ===
+                                        buck.vOutComparatorBiasCurrentLPMode,
+                                ) ??
                                 buckModule.values
-                                    .vOutComparatorBiasCurrentLPMode(
-                                        buck.vOutComparatorBiasCurrentLPModeFicr,
-                                    )
-                                    .find(
-                                        item =>
-                                            item.value ===
-                                            buck.vOutComparatorBiasCurrentLPMode,
-                                    ) ??
-                                buckModule.values.vOutComparatorBiasCurrentLPMode(
-                                    buck.vOutComparatorBiasCurrentLPModeFicr,
-                                )[0]
+                                    .vOutComparatorBiasCurrentLPMode[0]
                             }
                             disabled={disabled}
                         />
@@ -501,27 +479,23 @@ export default ({
                                     </span>
                                 </DocumentationTooltip>
                             }
-                            items={buckModule.values.vOutComparatorBiasCurrentULPMode(
-                                buck.vOutComparatorBiasCurrentULPModeFicr,
-                            )}
+                            items={
+                                buckModule.values
+                                    .vOutComparatorBiasCurrentULPMode
+                            }
                             onSelect={item =>
                                 buckModule.set.vOutComparatorBiasCurrentULPMode?.(
                                     item.value,
                                 )
                             }
                             selectedItem={
+                                buckModule.values.vOutComparatorBiasCurrentULPMode.find(
+                                    item =>
+                                        item.value ===
+                                        buck.vOutComparatorBiasCurrentULPMode,
+                                ) ??
                                 buckModule.values
-                                    .vOutComparatorBiasCurrentULPMode(
-                                        buck.vOutComparatorBiasCurrentULPModeFicr,
-                                    )
-                                    .find(
-                                        item =>
-                                            item.value ===
-                                            buck.vOutComparatorBiasCurrentULPMode,
-                                    ) ??
-                                buckModule.values.vOutComparatorBiasCurrentULPMode(
-                                    buck.vOutComparatorBiasCurrentULPModeFicr,
-                                )[0]
+                                    .vOutComparatorBiasCurrentULPMode[0]
                             }
                             disabled={disabled}
                         />
