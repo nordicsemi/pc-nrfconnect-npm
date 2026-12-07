@@ -17,8 +17,6 @@ import {
     type UserOtpModule,
 } from '../../../features/pmicControl/npm/types';
 
-import '../../Charger/charger.scss';
-
 interface UserOtpChargerCardProperties {
     userOtp: UserOtp;
     disabled: boolean;
@@ -703,7 +701,7 @@ export default ({
                             label={
                                 <div>
                                     Enable Safety Timers Reset by{' '}
-                                    <span className="overline-text">CHGEN</span>{' '}
+                                    <span className="tw-overline">CHGEN</span>{' '}
                                     pin
                                 </div>
                             }
