@@ -241,8 +241,8 @@ export default ({
                             items={module.values.configSysFeatPGPinSel}
                             label={
                                 <div>
-                                    <span className="overline-text">PG</span>{' '}
-                                    Pin Selection
+                                    <span className="tw-overline">PG</span> Pin
+                                    Selection
                                 </div>
                             }
                             onSelect={item =>
@@ -476,7 +476,7 @@ export default ({
                             items={module.values.configSysFeatShpHldType}
                             label={
                                 <div>
-                                    <span className="overline-text">EN</span>
+                                    <span className="tw-overline">EN</span>
                                     /SHPHLD Pin Configuration
                                 </div>
                             }
