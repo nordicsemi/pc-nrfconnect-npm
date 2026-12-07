@@ -17,8 +17,6 @@ import {
     type ChargerModule,
 } from '../../../features/pmicControl/npm/types';
 
-import '../../Charger/charger.scss';
-
 const card = 'battery';
 
 export default ({
@@ -105,7 +103,7 @@ export default ({
                         >
                             <>
                                 Enable Safety Timers Reset by{' '}
-                                <span className="overline-text">CHGEN</span> pin
+                                <span className="tw-overline">CHGEN</span> pin
                             </>
                         </DocumentationTooltip>
                     }
