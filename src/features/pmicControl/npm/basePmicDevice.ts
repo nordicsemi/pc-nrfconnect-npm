@@ -620,10 +620,7 @@ export default abstract class BaseNpmDevice {
         this.usbCurrentLimiterModule?.get.all();
         this.chargerModule?.get.all();
         this.onBoardLoadModule?.get.all();
-
-        if (this.setPollingEnabled) {
-            this.sendCommand('npm_pmic_poll get');
-        }
+        this.getPollingEnabled?.();
 
         this.buckModule.forEach(buck => buck.get.all());
         this.ldoModule.forEach(ldo => ldo.get.all());
@@ -1287,6 +1284,7 @@ export default abstract class BaseNpmDevice {
         this.sendCommand(`npm_adc sample 0`);
     }
 
+    getPollingEnabled?(): void;
     setPollingEnabled?(value: boolean): Promise<void>;
 
     release() {
