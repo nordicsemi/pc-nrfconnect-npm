@@ -1589,25 +1589,21 @@ export interface BuckModule {
             value: BuckAlternateVOutControl;
         }[];
         modeControl: { label: string; value: BuckModeControl }[];
-        onOffControl: (
-            mode: BuckMode,
-        ) => { label: string; value: BuckOnOffControl }[];
-        peakCurrentLimit?: (
-            iLimFicr?: BuckPeakCurrentLimitFicr,
-        ) => { label: string; value: BuckPeakCurrentLimit }[];
+        onOffControl: { label: string; value: BuckOnOffControl }[];
+        peakCurrentLimit?: { label: string; value: BuckPeakCurrentLimit }[];
         retentionControl?: { label: string; value: BuckRetentionControl }[];
-        softStartPeakCurrentLimit?: (
-            iLimFicr?: BuckSoftStartPeakCurrentLimitFicr,
-        ) => {
+        softStartPeakCurrentLimit?: {
             label: string;
             value: BuckSoftStartPeakCurrentLimit;
         }[];
-        vOutComparatorBiasCurrentLPMode?: (
-            ficrVal?: BuckVOutComparatorBiasLPCurrentFicr,
-        ) => { label: string; value: BuckVOutComparatorBiasLPCurrent }[];
-        vOutComparatorBiasCurrentULPMode?: (
-            ficrVal?: BuckVOutComparatorBiasULPCurrentFicr,
-        ) => { label: string; value: BuckVOutComparatorBiasULPCurrent }[];
+        vOutComparatorBiasCurrentLPMode?: {
+            label: string;
+            value: BuckVOutComparatorBiasLPCurrent;
+        }[];
+        vOutComparatorBiasCurrentULPMode?: {
+            label: string;
+            value: BuckVOutComparatorBiasULPCurrent;
+        }[];
         vOutRippleControl?: { label: string; value: BuckVOutRippleControl }[];
     };
     defaults: Buck;
