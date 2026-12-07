@@ -7,7 +7,6 @@
 import {
     type Buck,
     type BuckExport,
-    type BuckMode,
     type BuckModule,
     type ModuleParams,
 } from '../../types';
@@ -55,10 +54,12 @@ export default class Module implements BuckModule {
     private _callbacks: (() => void)[];
     private _get: BuckGet;
     private _set: BuckSet;
+    private fetchCurrentState: ModuleParams['fetchCurrentState'];
 
     constructor({
         dialogHandler,
         eventEmitter,
+        fetchCurrentState,
         index,
         offlineMode,
         sendCommand,
@@ -74,6 +75,7 @@ export default class Module implements BuckModule {
             sendCommand,
             index,
         );
+        this.fetchCurrentState = fetchCurrentState;
     }
 
     get callbacks() {
@@ -122,18 +124,18 @@ export default class Module implements BuckModule {
     }
 
     get values(): BuckModule['values'] {
-        const onOffControlValues = (mode: BuckMode) => {
+        const currentState = this.fetchCurrentState().bucks[this.index];
+
+        const getOnOffControlValues = () => {
             const items = onOffControlKV.map(([key, val]) => ({
                 label: val,
                 value: key,
             }));
-            switch (mode) {
+            switch (currentState.mode) {
                 case 'software':
                     return items.filter(item => item.value !== 'VSET');
                 case 'vSet':
                     return items.filter(item => item.value !== 'SOFTWARE');
-                default:
-                    return [];
             }
         };
 
@@ -150,27 +152,27 @@ export default class Module implements BuckModule {
                 label: val,
                 value: key,
             })),
-            onOffControl: onOffControlValues,
-            peakCurrentLimit: () =>
-                iLimLvlKV.map(([key, val]) => ({
+            onOffControl: getOnOffControlValues(),
+            peakCurrentLimit: iLimLvlKV.map(([key, val]) => ({
+                label: val,
+                value: key,
+            })),
+            softStartPeakCurrentLimit: iLimStartLvlKV.map(([key, val]) => ({
+                label: val,
+                value: key,
+            })),
+            vOutComparatorBiasCurrentLPMode: vOutCompBiasLPModeKV.map(
+                ([key, val]) => ({
                     label: val,
                     value: key,
-                })),
-            softStartPeakCurrentLimit: () =>
-                iLimStartLvlKV.map(([key, val]) => ({
+                }),
+            ),
+            vOutComparatorBiasCurrentULPMode: vOutCompBiasULPModeKV.map(
+                ([key, val]) => ({
                     label: val,
                     value: key,
-                })),
-            vOutComparatorBiasCurrentLPMode: () =>
-                vOutCompBiasLPModeKV.map(([key, val]) => ({
-                    label: val,
-                    value: key,
-                })),
-            vOutComparatorBiasCurrentULPMode: () =>
-                vOutCompBiasULPModeKV.map(([key, val]) => ({
-                    label: val,
-                    value: key,
-                })),
+                }),
+            ),
             vOutRippleControl: vOutRippleControlKV.map(([key, val]) => ({
                 label: val,
                 value: key,
