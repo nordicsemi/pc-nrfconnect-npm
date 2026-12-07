@@ -9,9 +9,13 @@ import BaseNpmDevice from '../basePmicDevice';
 import {
     isModuleDataPair,
     MAX_TIMESTAMP,
+    noop,
     NpmEventEmitter,
+    onOffRegex,
     parseLogData,
+    parseOnOff,
     parseToFloat,
+    toRegex,
 } from '../pmicHelpers';
 import {
     type AdcSample,
@@ -27,7 +31,7 @@ import BuckModule, { toBuckExport } from './buck';
 import ChargerModule from './charger';
 import FuelGaugeModule from './fuelGauge';
 import GpioModule from './gpio';
-import { numGPIOs } from './gpio/types';
+import LdoModule from './ldo';
 import LedModule from './led';
 import LowPowerModule from './lowPower';
 import OnBoardLoadModule from './onBoardLoad';
@@ -43,6 +47,7 @@ export default class Npm1212 extends BaseNpmDevice {
     constructor(
         shellParser: ModuleParams['shellParser'],
         dialogHandler: ModuleParams['dialogHandler'],
+        fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) {
         super(
             'npm1212',
@@ -62,7 +67,8 @@ export default class Npm1212 extends BaseNpmDevice {
                 TimerConfigModule,
                 UserOtpModule,
                 bucks: { Module: BuckModule, count: 1 },
-                gpios: { Module: GpioModule, count: numGPIOs },
+                gpios: { Module: GpioModule, count: 5 },
+                ldos: { Module: LdoModule, count: 2 },
                 leds: { Module: LedModule, count: 4 },
                 maxEnergyExtraction: false,
                 noOfBatterySlots: 3,
@@ -73,6 +79,7 @@ export default class Npm1212 extends BaseNpmDevice {
                 charger: true,
                 sensor: true,
             },
+            fetchCurrentState,
         );
 
         if (shellParser) {
@@ -106,6 +113,16 @@ export default class Npm1212 extends BaseNpmDevice {
                         });
                     });
                 }),
+                shellParser.registerCommandCallback(
+                    toRegex('npm_pmic_poll', true, undefined, onOffRegex),
+                    res => {
+                        this.eventEmitter.emit(
+                            'onPollingEnabledUpdate',
+                            parseOnOff(res),
+                        );
+                    },
+                    noop,
+                ),
             );
         }
     }
@@ -282,6 +299,20 @@ export default class Npm1212 extends BaseNpmDevice {
                 },
                 undefined,
                 true,
+            );
+        });
+    }
+
+    getPollingEnabled() {
+        this.sendCommand('npm_pmic_poll get');
+    }
+
+    setPollingEnabled(value: boolean) {
+        return new Promise<void>((resolve, reject) => {
+            this.sendCommand(
+                `npm_pmic_poll set ${value ? 'on' : 'off'}`,
+                () => resolve(),
+                () => reject(),
             );
         });
     }
