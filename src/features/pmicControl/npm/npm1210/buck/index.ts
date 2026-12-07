@@ -7,7 +7,6 @@
 import {
     type Buck,
     type BuckExport,
-    type BuckMode,
     type BuckModule,
     type ModuleParams,
 } from '../../types';
@@ -17,19 +16,15 @@ import { BuckSet } from './setters';
 import {
     alternateVOutControlKV,
     defaultValues,
-    type ILimFicrLvl,
     iLimFicrLvlKV,
     iLimLvlKV,
-    type ILimStartFicrLvl,
     iLimStartFicrLvlKV,
     iLimStartLvlKV,
     modeControlKV,
     onOffControlKV,
     pullDownResKV,
-    type VOutCompBiasLPModeFicr,
     vOutCompBiasLPModeFicrKV,
     vOutCompBiasLPModeKV,
-    type VOutCompBiasULPModeFicr,
     vOutCompBiasULPModeFicrKV,
     vOutCompBiasULPModeKV,
     vOutRange,
@@ -64,10 +59,12 @@ export default class Module implements BuckModule {
     private _get: BuckGet;
     private _set: BuckSet;
     readonly index: number;
+    private fetchCurrentState: ModuleParams['fetchCurrentState'];
 
     constructor({
         dialogHandler,
         eventEmitter,
+        fetchCurrentState,
         index,
         offlineMode,
         sendCommand,
@@ -83,6 +80,7 @@ export default class Module implements BuckModule {
             index,
         );
         this.index = index;
+        this.fetchCurrentState = fetchCurrentState;
     }
 
     get callbacks() {
@@ -131,18 +129,18 @@ export default class Module implements BuckModule {
     }
 
     get values(): BuckModule['values'] {
-        const onOffControlValues = (mode: BuckMode) => {
+        const currentState = this.fetchCurrentState().bucks[this.index];
+
+        const getOnOffControlValues = () => {
             const items = onOffControlKV.map(([key, val]) => ({
                 label: val,
                 value: key,
             }));
-            switch (mode) {
+            switch (currentState.mode) {
                 case 'software':
                     return items.filter(item => item.value !== 'VSET');
                 case 'vSet':
                     return items.filter(item => item.value !== 'SOFTWARE');
-                default:
-                    return [];
             }
         };
 
@@ -159,53 +157,54 @@ export default class Module implements BuckModule {
                 label: val,
                 value: key,
             })),
-            onOffControl: onOffControlValues,
-            peakCurrentLimit: (iLimFicr?: ILimFicrLvl) =>
-                iLimLvlKV.map(([key, val]) => ({
-                    label:
-                        key === 'default'
-                            ? (iLimFicrLvlKV.find(
-                                  ([ficrKey, _]) => ficrKey === iLimFicr,
-                              )?.[1] ?? val)
-                            : val,
-                    value: key,
-                })),
-            softStartPeakCurrentLimit: (iLimFicr?: ILimStartFicrLvl) =>
-                iLimStartLvlKV.map(([key, val]) => ({
-                    label:
-                        key === 'default'
-                            ? (iLimStartFicrLvlKV.find(
-                                  ([ficrKey, _]) => ficrKey === iLimFicr,
-                              )?.[1] ?? val)
-                            : val,
-                    value: key,
-                })),
-            vOutComparatorBiasCurrentLPMode: (
-                vOutCompBiasFicr?: VOutCompBiasLPModeFicr,
-            ) =>
-                vOutCompBiasLPModeKV.map(([key, val]) => ({
+            onOffControl: getOnOffControlValues(),
+            peakCurrentLimit: iLimLvlKV.map(([key, val]) => ({
+                label:
+                    key === 'default'
+                        ? (iLimFicrLvlKV.find(
+                              ([ficrKey, _]) =>
+                                  ficrKey === currentState.peakCurrentLimitFicr,
+                          )?.[1] ?? val)
+                        : val,
+                value: key,
+            })),
+            softStartPeakCurrentLimit: iLimStartLvlKV.map(([key, val]) => ({
+                label:
+                    key === 'default'
+                        ? (iLimStartFicrLvlKV.find(
+                              ([ficrKey, _]) =>
+                                  ficrKey ===
+                                  currentState.softStartPeakCurrentLimitFicr,
+                          )?.[1] ?? val)
+                        : val,
+                value: key,
+            })),
+            vOutComparatorBiasCurrentLPMode: vOutCompBiasLPModeKV.map(
+                ([key, val]) => ({
                     label:
                         key === 'default'
                             ? (vOutCompBiasLPModeFicrKV.find(
                                   ([ficrKey, _]) =>
-                                      ficrKey === vOutCompBiasFicr,
+                                      ficrKey ===
+                                      currentState.vOutComparatorBiasCurrentLPModeFicr,
                               )?.[1] ?? val)
                             : val,
                     value: key,
-                })),
-            vOutComparatorBiasCurrentULPMode: (
-                vOutCompBiasFicr?: VOutCompBiasULPModeFicr,
-            ) =>
-                vOutCompBiasULPModeKV.map(([key, val]) => ({
+                }),
+            ),
+            vOutComparatorBiasCurrentULPMode: vOutCompBiasULPModeKV.map(
+                ([key, val]) => ({
                     label:
                         key === 'default'
                             ? (vOutCompBiasULPModeFicrKV.find(
                                   ([ficrKey, _]) =>
-                                      ficrKey === vOutCompBiasFicr,
+                                      ficrKey ===
+                                      currentState.vOutComparatorBiasCurrentULPModeFicr,
                               )?.[1] ?? val)
                             : val,
                     value: key,
-                })),
+                }),
+            ),
             vOutRippleControl: vOutRippleControlKV.map(([key, val]) => ({
                 label: val,
                 value: key,
