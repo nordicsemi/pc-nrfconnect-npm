@@ -50,6 +50,39 @@ export class LowPowerSet {
         if (config.vbusStandbyWait !== undefined) {
             promises.push(this.vbusStandbyWait(config.vbusStandbyWait));
         }
+        if (config.shipVBusFilt !== undefined) {
+            promises.push(this.shipVBusFilt(config.shipVBusFilt));
+        }
+        if (config.shipVBusFiltTime !== undefined) {
+            promises.push(this.shipVBusFiltTime(config.shipVBusFiltTime));
+        }
+        if (config.shpHldSlideSwitchDelay !== undefined) {
+            promises.push(
+                this.shpHldSlideSwitchDelay(config.shpHldSlideSwitchDelay),
+            );
+        }
+        if (config.shpHldSlideSwitchPollTime !== undefined) {
+            promises.push(
+                this.shpHldSlideSwitchPollTime(
+                    config.shpHldSlideSwitchPollTime,
+                ),
+            );
+        }
+        if (config.shpHldSlider !== undefined) {
+            promises.push(this.shpHldSlider(config.shpHldSlider));
+        }
+        if (config.shpHldType !== undefined) {
+            promises.push(this.shpHldType(config.shpHldType));
+        }
+        if (config.suspendPinPullDown !== undefined) {
+            promises.push(this.suspendPinPullDown(config.suspendPinPullDown));
+        }
+        if (config.vbusStandbyCtrl !== undefined) {
+            promises.push(this.vbusStandbyCtrl(config.vbusStandbyCtrl));
+        }
+        if (config.vbusStandbySel !== undefined) {
+            promises.push(this.vbusStandbySel(config.vbusStandbySel));
+        }
 
         await Promise.allSettled(promises);
     }
