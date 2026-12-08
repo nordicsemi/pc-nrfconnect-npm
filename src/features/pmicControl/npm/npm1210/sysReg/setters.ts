@@ -32,6 +32,24 @@ export class SysRegSet {
             this.vBusDpm(config.vBusDpm),
             this.vBusILim(config.vBusILim),
         ];
+        if (config.vBusILim0And1PinGndSel !== undefined) {
+            this.vBusILim0And1PinGndSel(config.vBusILim0And1PinGndSel);
+        }
+        if (config.vBusILim0And1PinMap !== undefined) {
+            this.vBusILim0And1PinMap(config.vBusILim0And1PinMap);
+        }
+        if (config.vBusILim0PinPullDownEnable !== undefined) {
+            this.vBusILim0PinPullDownEnable(config.vBusILim0PinPullDownEnable);
+        }
+        if (config.vBusILim1PinPullDownEnable !== undefined) {
+            this.vBusILim1PinPullDownEnable(config.vBusILim1PinPullDownEnable);
+        }
+        if (config.vBusILimControl !== undefined) {
+            this.vBusILimControl(config.vBusILimControl);
+        }
+        if (config.vBusPGPinSel !== undefined) {
+            this.vBusPGPinSel(config.vBusPGPinSel);
+        }
 
         await Promise.allSettled(promises);
     }
