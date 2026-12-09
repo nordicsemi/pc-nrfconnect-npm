@@ -44,6 +44,20 @@ type NpmFirmware = {
     hex: string;
 };
 
+const npm1012EKUnsupportedMessage = (
+    <p>
+        You have connected an nPM1012 EK v1.0.0, which is no longer supported by
+        the latest FW.{' '}
+        <ExternalLink
+            href="https://www.nordicsemi.com/About-us/Contact-Us"
+            label="Contact Nordic"
+        />{' '}
+        if you want to receive a new kit. Alternatively, you can try to rollback
+        PowerUP to v2.2.8, which is the latest version supported by the v1.0.0
+        EK.
+    </p>
+);
+
 const npm1300EngineeringCMessage = (
     <>
         <p>
@@ -219,7 +233,7 @@ export const npm1012DeviceSetup = (
                 validFirmware: boolean;
             }>
         > =>
-        async () => {
+        async dispatch => {
             if (!(device.serialPorts && device.serialPorts[0].comName)) {
                 throw new Error('Device does not have a serial port');
             }
@@ -244,7 +258,29 @@ export const npm1012DeviceSetup = (
                     validFirmware: result.supported,
                 });
 
+                const version = await npmDevice.getPmicVersion();
+
                 await dispose();
+
+                if (version < 2.0) {
+                    return new Promise<{
+                        device: Device;
+                        validFirmware: boolean;
+                    }>((_resolve, reject) => {
+                        const dialog: PmicDialog = {
+                            type: 'alert',
+                            message: npm1012EKUnsupportedMessage,
+                            confirmLabel: 'Ok',
+                            title: 'Important',
+                            onConfirm: () =>
+                                reject(
+                                    new Error('Device version not supported'),
+                                ),
+                        };
+
+                        dispatch(dialogHandler(dialog));
+                    });
+                }
 
                 return action();
             } catch (e) {
