@@ -10,12 +10,10 @@ export class FuelGaugeGet {
     constructor(private sendCommand: ModuleParams['sendCommand']) {}
 
     all() {
-        this.activeBatteryModel();
         this.enabled();
         this.storedBatteryModel();
-    }
+        this.activeBatteryModel();
 
-    batteryHealthAll() {
         this.batteryHealthEnabled();
         this.batteryReplacementDetection();
         this.quickConvergenceMode();
