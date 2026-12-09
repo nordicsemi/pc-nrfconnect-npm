@@ -50,7 +50,7 @@ export default class Module implements OnBoardLoadModule {
         return {
             iLoad: {
                 decimals: 2,
-                max: 500,
+                max: 250,
                 min: 0,
                 step: 0.01,
             },
