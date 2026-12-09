@@ -16,7 +16,7 @@ describe('PMIC 1210 - Static getters', () => {
     test('onBoardLoadModule iLoad range', () =>
         expect(pmic.onBoardLoadModule?.ranges.iLoad).toStrictEqual({
             min: 0,
-            max: 500,
+            max: 250,
             decimals: 2,
             step: 0.01,
         }));
