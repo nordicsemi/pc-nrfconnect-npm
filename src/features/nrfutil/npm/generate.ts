@@ -31,7 +31,9 @@ export default async (
         '--v-cutoff-low',
         vLowerCutOff.toString(),
         '--fit-mode',
-        deviceType === 'npm1012' ? 'battery-fit-v1' : 'legacy',
+        deviceType === 'npm1012' || deviceType === 'npm1210'
+            ? 'battery-fit-v1'
+            : 'legacy',
     ];
 
     await box.spawnNrfutilSubcommand(
