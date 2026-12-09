@@ -86,7 +86,7 @@ describe('PMIC 1304 - Command callbacks', () => {
             command,
         );
 
-        expect(mockEnqueueRequest).toBeCalledTimes(2);
+        expect(mockEnqueueRequest).toBeCalledTimes(3);
         expect(mockEnqueueRequest).nthCalledWith(
             1,
             'fuel_gauge model list',
@@ -97,6 +97,13 @@ describe('PMIC 1304 - Command callbacks', () => {
         expect(mockEnqueueRequest).nthCalledWith(
             2,
             'fuel_gauge model get',
+            expect.anything(),
+            undefined,
+            true,
+        );
+        expect(mockEnqueueRequest).nthCalledWith(
+            3,
+            'fuel_gauge health rated_min_capacity get',
             expect.anything(),
             undefined,
             true,
