@@ -169,7 +169,10 @@ export default ({ config, disabled, module }: SysRegProperties) => {
                             card={card}
                             item="VBusPGPinSelection"
                         >
-                            PG Pin Selection
+                            <div>
+                                <span className="tw-overline">PG</span> Pin
+                                Selection
+                            </div>
                         </DocumentationTooltip>
                     }
                     onSelect={item => module.set.vBusPGPinSel?.(item.value)}
