@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
+    Button,
     Card,
     NumberInput,
     Toggle,
@@ -28,17 +29,17 @@ export default ({ disabled }: BatteryCardProperties) => {
     const charger = useSelector(getCharger);
 
     const [internalSamplingRate, setInternalSamplingRate] = useState(
-        fuelGaugeSettings.notChargingSamplingRate,
+        fuelGaugeSettings.notChargingSamplingRate / 1000,
     );
 
     // NumberInputSliderWithUnit do not use fuelGauge.<prop> as value as we send only at on change complete
     useEffect(() => {
-        setInternalSamplingRate(
+        const samplingRateSec =
             charger?.enabled === true &&
-                fuelGaugeSettings.chargingSamplingRate !== undefined
+            fuelGaugeSettings.chargingSamplingRate !== undefined
                 ? fuelGaugeSettings.chargingSamplingRate / 1000
-                : fuelGaugeSettings.notChargingSamplingRate / 1000,
-        );
+                : fuelGaugeSettings.notChargingSamplingRate / 1000;
+        setInternalSamplingRate(samplingRateSec);
     }, [
         charger?.enabled,
         fuelGaugeSettings.chargingSamplingRate,
@@ -112,10 +113,25 @@ export default ({ disabled }: BatteryCardProperties) => {
                                             : 'N/A'}
                                     </div>
                                 </div>
+                                {fuelGaugeSettings.estimatedBatteryResistance !==
+                                    undefined && (
+                                    <div className="tw-flex">
+                                        <div>ESR:</div>
+                                        <div className="tw-ml-auto">
+                                            {fuelGaugeSettings.enabled &&
+                                            !Number.isNaN(
+                                                fuelGaugeSettings.estimatedBatteryResistance,
+                                            )
+                                                ? `${fuelGaugeSettings.estimatedBatteryResistance.toFixed(3)}Ω`
+                                                : 'N/A'}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )
             }
+
             {npmDevice?.fuelGaugeModule &&
                 npmDevice.fuelGaugeModule.ranges.samplingInterval && (
                     <NumberInput
@@ -136,6 +152,19 @@ export default ({ disabled }: BatteryCardProperties) => {
                         value={internalSamplingRate}
                     />
                 )}
+
+            {npmDevice?.fuelGaugeModule && (
+                <Button
+                    className="tw-w-full"
+                    disabled={disabled}
+                    onClick={() => {
+                        npmDevice?.fuelGaugeModule?.actions.reset();
+                    }}
+                    variant="secondary"
+                >
+                    Re-initialize Fuel Gauge
+                </Button>
+            )}
         </Card>
     );
 };

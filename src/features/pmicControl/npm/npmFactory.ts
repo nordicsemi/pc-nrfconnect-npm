@@ -6,6 +6,7 @@
 
 import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
+import { type PmicControlState } from '../pmicControlSlice';
 import type BaseNpmDevice from './basePmicDevice';
 import Npm1012 from './npm1012/pmic1012Device';
 import Npm1300 from './npm1300/pmic1300Device';
@@ -17,6 +18,7 @@ import { type PmicDialog } from './types';
 export const getNpmDevice = (
     shellParser: ShellParser,
     dialogHandler: ((pmicDialog: PmicDialog) => void) | null,
+    fetchCurrentState: () => PmicControlState,
 ): Promise<BaseNpmDevice> =>
     new Promise<BaseNpmDevice>((resolve, reject) => {
         // eslint-disable-next-line @typescript-eslint/no-shadow
@@ -43,12 +45,19 @@ export const getNpmDevice = (
                 const parsedHwVersion = parseHwVersion(hwResponse);
                 const hwVersion = parsedHwVersion.hw_version;
                 if (hwVersion?.startsWith('npm1012ek')) {
-                    resolve(new Npm1012(shellParser, dialogHandler));
+                    resolve(
+                        new Npm1012(
+                            shellParser,
+                            dialogHandler,
+                            fetchCurrentState,
+                        ),
+                    );
                 } else if (hwVersion?.startsWith('npm1300ek')) {
                     resolve(
                         new Npm1300(
                             shellParser,
                             dialogHandler,
+                            fetchCurrentState,
                             {},
                             hwVersion,
                             pmicResponse,
@@ -59,12 +68,19 @@ export const getNpmDevice = (
                         new Npm1304(
                             shellParser,
                             dialogHandler,
+                            fetchCurrentState,
                             hwVersion,
                             pmicResponse,
                         ),
                     );
                 } else if (hwVersion?.startsWith('npm2100ek')) {
-                    resolve(new Npm2100(shellParser, dialogHandler));
+                    resolve(
+                        new Npm2100(
+                            shellParser,
+                            dialogHandler,
+                            fetchCurrentState,
+                        ),
+                    );
                 } else {
                     reject(new Error('Unknown hardware'));
                 }

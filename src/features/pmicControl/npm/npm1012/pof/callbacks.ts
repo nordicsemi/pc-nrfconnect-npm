@@ -39,14 +39,19 @@ export default (
 
     callbacks.push(
         shellParser.registerCommandCallback(
-            toRegex('npm1012 reset_ctrl pof status', true, undefined, '(\\w+)'),
+            toRegex(
+                'npm1012 reset_ctrl pof status get',
+                false,
+                undefined,
+                '(\\w+)',
+            ),
             res => {
                 const pofUpdate: Partial<POF> = {};
-                switch (parseColonBasedAnswer(res)) {
-                    case 'NO_WARNING':
+                switch (parseColonBasedAnswer(res)?.toLowerCase()) {
+                    case 'no_warning':
                         pofUpdate.warnActive = false;
                         break;
-                    case 'WARNING':
+                    case 'warning':
                         pofUpdate.warnActive = true;
                         break;
                 }

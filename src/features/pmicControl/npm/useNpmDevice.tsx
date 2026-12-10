@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import {
     Alert,
     type AppDispatch,
@@ -32,8 +32,8 @@ import {
     getEventRecording,
     getEventRecordingPath,
     getNpmDevice as getNpmDeviceSlice,
+    getPmicControlState,
     getPmicState,
-    isBatteryConnected,
     isSupportedVersion,
     setActiveBatterModel,
     setBatteryAddonBoardId,
@@ -53,6 +53,7 @@ import {
     setOnBoardLoad,
     setPmicState,
     setPOFs,
+    setPollingEnabled,
     setPowerId,
     setResetConfig,
     setStoredBatterModel,
@@ -60,6 +61,7 @@ import {
     setSysRegConfig,
     setTimerConfig,
     setUsbPower,
+    setUserOtp,
     updateBoost,
     updateBuck,
     updateCharger,
@@ -76,6 +78,8 @@ import {
     updateSysRegConfig,
     updateTimerConfig,
     updateUsbPower,
+    updateUserOtp,
+    updateUserOtpConfigSetting,
 } from '../pmicControlSlice';
 import {
     getProfile,
@@ -95,6 +99,7 @@ import {
 import { type PmicDialog } from './types';
 
 export default () => {
+    const store = useStore<RootState>();
     const [isPMICPowered, setPMICPowered] = useState(false);
     const virtualDeviceSelected = useSelector(selectedVirtualDevice);
     const shellParser = useSelector(getShellParser);
@@ -112,14 +117,13 @@ export default () => {
     const fuelGaugeBatteryHealthSupport = useSelector(
         fuelGaugeBatteryHealthSupported,
     );
-    const batteryConnected = useSelector(isBatteryConnected);
-    const [internalBatteryConnected, setInternalBatteryConnected] =
-        useState(batteryConnected);
 
     useEffect(() => {
         if (shellParser) {
-            getNpmDevice(shellParser, pmicDialog =>
-                dispatch(dialogHandler(pmicDialog)),
+            getNpmDevice(
+                shellParser,
+                pmicDialog => dispatch(dialogHandler(pmicDialog)),
+                () => getPmicControlState(store.getState()),
             ).then(dev => {
                 dispatch(setNpmDevice(dev));
 
@@ -131,7 +135,7 @@ export default () => {
         } else if (!virtualDeviceSelected) {
             dispatch(setNpmDevice(undefined));
         }
-    }, [dispatch, shellParser, virtualDeviceSelected]);
+    }, [dispatch, shellParser, virtualDeviceSelected, store]);
 
     useEffect(() => {
         if (
@@ -367,6 +371,24 @@ export default () => {
             releaseAll.push(
                 npmDevice.onErrorLogs(payload => {
                     dispatch(setErrorLogs(payload));
+                }),
+            );
+
+            releaseAll.push(
+                npmDevice.onPollingEnabledUpdate(payload => {
+                    dispatch(setPollingEnabled(payload));
+                }),
+            );
+
+            releaseAll.push(
+                npmDevice.onUserOtpUpdate(payload => {
+                    dispatch(updateUserOtp(payload));
+                }),
+            );
+
+            releaseAll.push(
+                npmDevice.onUserOtpConfigSettingUpdate(payload => {
+                    dispatch(updateUserOtpConfigSetting(payload));
                 }),
             );
 
@@ -697,6 +719,11 @@ export default () => {
             dispatch(setTimerConfig(npmDevice.timerConfigModule?.defaults));
             dispatch(setResetConfig(npmDevice.resetModule?.defaults));
             dispatch(setSysRegConfig(npmDevice.sysRegModule?.defaults));
+            dispatch(
+                npmDevice.userOtpModule
+                    ? setUserOtp(npmDevice.userOtpModule.defaults)
+                    : noop,
+            );
 
             return () => {
                 releaseAll.forEach(release => release());
@@ -874,13 +901,22 @@ export default () => {
                     name: 'System Features',
                     hidden:
                         !npmDevice ||
-                        (!npmDevice.lowPowerModule &&
-                            !npmDevice.pofModule &&
-                            !npmDevice.resetModule &&
-                            !npmDevice.sysRegModule &&
-                            !npmDevice.timerConfigModule &&
-                            !npmDevice.usbCurrentLimiterModule &&
-                            !SupportsErrorLogs(npmDevice)),
+                        !(
+                            npmDevice.lowPowerModule ||
+                            npmDevice.pofModule ||
+                            npmDevice.resetModule ||
+                            npmDevice.sysRegModule ||
+                            npmDevice.timerConfigModule ||
+                            npmDevice.usbCurrentLimiterModule ||
+                            (SupportsErrorLogs(npmDevice) &&
+                                pmicState === 'pmic-connected')
+                        ),
+                }),
+            );
+            dispatch(
+                setPaneHidden({
+                    name: 'User OTP',
+                    hidden: !npmDevice?.userOtpModule,
                 }),
             );
             dispatch(
@@ -931,12 +967,4 @@ export default () => {
             return () => clearInterval(t);
         }
     }, [bucks, npmDevice]);
-
-    // Request battery health state update when battery is connected
-    useEffect(() => {
-        if (!internalBatteryConnected && batteryConnected) {
-            npmDevice?.fuelGaugeModule?.get.batteryHealthAll?.();
-        }
-        setInternalBatteryConnected(batteryConnected);
-    }, [batteryConnected, internalBatteryConnected, npmDevice]);
 };

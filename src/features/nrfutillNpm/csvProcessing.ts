@@ -132,6 +132,7 @@ export const generateParamsFromCSV =
                 resultsFolder,
                 project.settings.vUpperCutOff,
                 project.settings.vLowerCutOff,
+                project.settings.deviceType,
                 progress => {
                     dispatch(
                         updateProjectProfileProgress({

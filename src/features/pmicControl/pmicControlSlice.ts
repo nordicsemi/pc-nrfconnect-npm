@@ -32,9 +32,11 @@ import type {
     SysReg,
     TimerConfig,
     USBPower,
+    UserOtp,
+    UserOtpConfigSettingUpdatePayload,
 } from './npm/types';
 
-interface pmicControlState {
+export interface PmicControlState {
     npmDevice?: BaseNpmDevice;
     charger?: Charger;
     boosts: Boost[];
@@ -63,9 +65,11 @@ interface pmicControlState {
     storedBatterModel?: BatteryModel[];
     usbPower?: USBPower;
     errorLogs?: ErrorLogs;
+    userOtp?: UserOtp;
+    pollingEnabled?: boolean;
 }
 
-const initialState: pmicControlState = {
+const initialState: PmicControlState = {
     boosts: [],
     bucks: [],
     ldos: [],
@@ -298,6 +302,31 @@ const pmicControlSlice = createSlice({
                 };
             }
         },
+        setUserOtp(state, action: PayloadAction<UserOtp | undefined>) {
+            state.userOtp = action.payload;
+        },
+        updateUserOtp(
+            state,
+            action: PayloadAction<Partial<UserOtp | undefined>>,
+        ) {
+            if (state.npmDevice?.userOtpModule) {
+                state.userOtp = {
+                    ...state.npmDevice.userOtpModule.defaults,
+                    ...state.userOtp,
+                    ...(action.payload as UserOtp),
+                };
+            }
+        },
+        updateUserOtpConfigSetting(
+            state,
+            action: PayloadAction<UserOtpConfigSettingUpdatePayload>,
+        ) {
+            const { key, update } = action.payload;
+
+            if (state.userOtp && state.userOtp.settings[key]) {
+                Object.assign(state.userOtp.settings[key], update);
+            }
+        },
         setBatteryConnected(state, action: PayloadAction<boolean>) {
             state.batteryConnected = action.payload;
         },
@@ -355,6 +384,9 @@ const pmicControlSlice = createSlice({
         },
         setErrorLogs(state, action: PayloadAction<Partial<ErrorLogs>>) {
             state.errorLogs = { ...state.errorLogs, ...action.payload };
+        },
+        setPollingEnabled(state, action: PayloadAction<boolean>) {
+            state.pollingEnabled = action.payload;
         },
     },
 });
@@ -464,6 +496,8 @@ export const isUsbConnected = (state: RootState): boolean => {
     );
 };
 
+export const getPmicControlState = (state: RootState): PmicControlState =>
+    state.app.pmicControl;
 export const getEventRecording = (state: RootState) =>
     state.app.pmicControl.eventRecordingPath !== undefined &&
     state.app.pmicControl.eventRecordingPath.length > 0;
@@ -477,6 +511,9 @@ export const getFuelGaugeReportingRate = (state: RootState) =>
     state.app.pmicControl.fuelGaugeSettings.reportingRate;
 export const getErrorLogs = (state: RootState) =>
     state.app.pmicControl.errorLogs;
+export const getUserOtp = (state: RootState) => state.app.pmicControl.userOtp;
+export const getPollingEnabled = (state: RootState) =>
+    state.app.pmicControl.pollingEnabled;
 
 export const {
     setNpmDevice,
@@ -525,5 +562,9 @@ export const {
     setUsbPower,
     updateUsbPower,
     setErrorLogs,
+    setPollingEnabled,
+    setUserOtp,
+    updateUserOtp,
+    updateUserOtpConfigSetting,
 } = pmicControlSlice.actions;
 export default pmicControlSlice.reducer;

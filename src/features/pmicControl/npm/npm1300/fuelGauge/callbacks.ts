@@ -59,11 +59,18 @@ export default (
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
                 toRegex('fuel_gauge model', true, undefined, '"[^"]*"'),
-                res => {
+                (msg, cmd) => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emit(
                         'onActiveBatteryModelUpdate',
-                        parseBatteryModel(parseColonBasedAnswer(res)),
+                        parseBatteryModel(res),
                     );
+                    if (cmd.includes('fuel_gauge model set')) {
+                        get.ratedMinBatteryCapacity();
+                    }
                 },
                 noop,
             ),
@@ -75,6 +82,7 @@ export default (
                 () => {
                     get.storedBatteryModel();
                     get.activeBatteryModel();
+                    get.ratedMinBatteryCapacity();
                 },
                 noop,
             ),
@@ -122,13 +130,6 @@ export default (
                                     payload,
                                 );
                             }
-                        } else if (
-                            loggingEvent.message ===
-                                'Fuel gauge state loaded from NVM' ||
-                            loggingEvent.message ===
-                                'No stored fuel gauge state found'
-                        ) {
-                            get.batteryHealthAll();
                         }
                     }
                 });

@@ -79,10 +79,14 @@ export default (
                     undefined,
                     '"[A-Za-z0-9_\\s]+"',
                 ),
-                res => {
+                msg => {
+                    const res = parseColonBasedAnswer(msg);
+                    if (res === undefined) {
+                        return;
+                    }
                     eventEmitter.emit(
                         'onActiveBatteryModelUpdate',
-                        parseNpm2100BatteryModel(parseColonBasedAnswer(res)),
+                        parseNpm2100BatteryModel(res),
                     );
                 },
                 noop,
