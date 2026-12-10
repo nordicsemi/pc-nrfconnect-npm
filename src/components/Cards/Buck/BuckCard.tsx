@@ -76,12 +76,10 @@ export default ({
         },
     ];
 
-    const buckOnOffControlItems = buckModule.values
-        .onOffControl(buck.mode)
-        .map(item => ({
-            label: vSetWithSubscriptOrUnchanged(item.label),
-            value: item.value,
-        }));
+    const buckOnOffControlItems = buckModule.values.onOffControl.map(item => ({
+        label: vSetWithSubscriptOrUnchanged(item.label),
+        value: item.value,
+    }));
 
     const [internalVOut, setInternalVOut] = useState(buck.vOutNormal);
     const [internalRetVOut, setInternalRetVOut] = useState(buck.vOutRetention);

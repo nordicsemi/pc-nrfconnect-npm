@@ -9,7 +9,6 @@ import { type Range } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import {
     type Buck,
     type BuckExport,
-    type BuckMode,
     BuckModeControlValues,
     type BuckModule,
     type BuckOnOffControl,
@@ -71,10 +70,13 @@ export default class Module implements BuckModule {
     private _get: BuckGet;
     private _set: BuckSet;
     private _callbacks: (() => void)[];
+    private fetchCurrentState: ModuleParams['fetchCurrentState'];
+
     constructor({
         index,
         sendCommand,
         eventEmitter,
+        fetchCurrentState,
         offlineMode,
         shellParser,
         dialogHandler,
@@ -89,6 +91,7 @@ export default class Module implements BuckModule {
             index,
         );
         this._callbacks = buckCallbacks(shellParser, eventEmitter, index);
+        this.fetchCurrentState = fetchCurrentState;
     }
     get get() {
         return this._get;
@@ -113,10 +116,12 @@ export default class Module implements BuckModule {
     }
 
     get values() {
+        const currentState = this.fetchCurrentState().bucks[this.index];
+
         const gpioNames = GPIOValues.slice(0, numGPIOs);
 
-        const onOffControlForBuckMode = (mode: BuckMode): BuckOnOffControl =>
-            mode === 'software'
+        const onOffControlForBuckMode = (): BuckOnOffControl =>
+            currentState.mode === 'software'
                 ? 'Software'
                 : (`VSET${this.index + 1}` as BuckOnOffControl);
 
@@ -125,11 +130,12 @@ export default class Module implements BuckModule {
                 label: item,
                 value: item,
             })),
-            onOffControl: (mode: BuckMode) =>
-                [onOffControlForBuckMode(mode), ...gpioNames].map(item => ({
+            onOffControl: [onOffControlForBuckMode(), ...gpioNames].map(
+                item => ({
                     label: item,
                     value: item,
-                })),
+                }),
+            ),
             retentionControl: [...BuckRetentionControlValues, ...gpioNames].map(
                 item => ({
                     label: item,
