@@ -427,7 +427,7 @@ export default ({
                                         <span className="tw-overline">
                                             CHGEN
                                         </span>{' '}
-                                        pin control
+                                        Pin Control
                                     </>
                                 </DocumentationTooltip>
                             }
@@ -452,7 +452,7 @@ export default ({
                                         <span className="tw-overline">
                                             CHGEN
                                         </span>{' '}
-                                        pin Pull-down
+                                        Pin Pull-down
                                     </>
                                 </DocumentationTooltip>
                             }
