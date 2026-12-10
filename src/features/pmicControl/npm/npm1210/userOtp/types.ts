@@ -193,9 +193,9 @@ export type ConfigRegulatorsBuckPowerModeControl =
 
 export const configRegulatorsBuckVOutCompBiasLPModeKV = [
     ['Factory', 'Factory'],
-    ['1.3uA', '1.3 uA'],
-    ['2.5uA', '2.5 uA'],
-    ['3.0uA', '3.0 uA'],
+    ['1.3uA', '1.3 µA'],
+    ['2.5uA', '2.5 µA'],
+    ['3.0uA', '3.0 µA'],
 ] as const;
 export const configRegulatorsBuckVOutCompBiasLPModeKeys =
     configRegulatorsBuckVOutCompBiasLPModeKV.map(kv => kv[0]);
