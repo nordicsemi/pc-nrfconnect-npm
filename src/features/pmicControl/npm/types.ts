@@ -172,6 +172,43 @@ import {
     type ConfigSysFeatVBusStandbySel as npm1210UserOtpConfigSysFeatVBusStandbyMode,
 } from './npm1210/userOtp/types';
 import {
+    type ConfigChargerDropoutRecovery as npm1212UserOtpConfigChargerDropoutRecovery,
+    type ConfigChargerIBatLimLvl as npm1212UserOtpConfigChargerIBatLimLvl,
+    type ConfigChargerITermLvl as npm1212UserOtpConfigChargerITermLvl,
+    type ConfigChargerITrickleLvl as npm1212UserOtpConfigChargerITrickleLvl,
+    type ConfigChargerSoftstartCurrent as npm1212UserOtpConfigChargerSoftstartCurrent,
+    type ConfigChargerStartupMode as npm1212UserOtpConfigChargerStartupMode,
+    type ConfigChargerVBatLowLvl as npm1212UserOtpConfigChargerVBatLowLvl,
+    type ConfigChargerVTrickleLvl as npm1212UserOtpConfigChargerVTrickleLvl,
+    type ConfigRegulatorsBuckILimLvl as npm1212UserOtpConfigRegulatorsBuckILimLvl,
+    type ConfigRegulatorsBuckPowerModeControl as npm1212UserOtpConfigRegulatorsBuckPowerModeControl,
+    type ConfigRegulatorsBuckStartupILimLvl as npm1212UserOtpConfigRegulatorsBuckStartupILimLvl,
+    type ConfigRegulatorsBuckVOutCompBiasLPMode as npm1212UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentLPMode,
+    type ConfigRegulatorsBuckVOutCompBiasULPMode as npm1212UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentULPMode,
+    type ConfigRegulatorsBuckVOutSel as npm1212UserOtpConfigRegulatorsBuckVOutSel,
+    type ConfigRegulatorsColdStartSel as npm1212UserOtpConfigRegulatorsColdStartSel,
+    type ConfigRegulatorsColdStartSeq as npm1212UserOtpConfigRegulatorsColdStartSeq,
+    type ConfigRegulatorsLdoSoftStartILimLvl as npm1212UserOtpConfigRegulatorsLdoSoftStartILimLvl,
+    type ConfigRegulatorsLdoSoftStartTime as npm1212UserOtpConfigRegulatorsLdoSoftStartTime,
+    type ConfigRegulatorsLdoVOutSel as npm1212UserOtpConfigRegulatorsLdoVOutSel,
+    type ConfigSysFeatLongPressResetDebounce as npm1212UserOtpConfigSysFeatLongPressResetDebounce,
+    type ConfigSysFeatLongPressResetPinSel as npm1212UserOtpConfigSysFeatLongPressResetPinSel,
+    type ConfigSysFeatPGPinSel as npm1212UserOtpConfigSysFeatPGPinSel,
+    type ConfigSysFeatPwrWait as npm1212UserOtpConfigSysFeatPwrWait,
+    type ConfigSysFeatShipVBusFilt as npm1212UserOtpConfigSysFeatShipVBusFilt,
+    type ConfigSysFeatShipVBusFiltTime as npm1212UserOtpConfigSysFeatShipVBusFiltTime,
+    type ConfigSysFeatShpHldDebounce as npm1212UserOtpConfigSysFeatShpHldDebounce,
+    type ConfigSysFeatShpHldSlider as npm1212UserOtpConfigSysFeatShpHldSlider,
+    type ConfigSysFeatShpHldSlideSwitchPollTime as npm1212UserOtpConfigSysFeatShpHldSlideSwitchPollTime,
+    type ConfigSysFeatShpHldType as npm1212UserOtpConfigSysFeatShpHldType,
+    type ConfigSysFeatTwiTargetId0Addr as npm1212UserOtpConfigSysFeatTwiTargetId0Addr,
+    type ConfigSysFeatTwiTargetId1Addr as npm1212UserOtpConfigSysFeatTwiTargetId1Addr,
+    type ConfigSysFeatVBusDpmLvl as npm1212UserOtpConfigSysFeatVBusDpmLvl,
+    type ConfigSysFeatVBusILimControl as npm1212UserOtpConfigSysFeatVBusILimControl,
+    type ConfigSysFeatVBusILimLvl as npm1212UserOtpConfigSysFeatVBusILimLvl,
+    type ConfigSysFeatVBusStandbySel as npm1212UserOtpConfigSysFeatVBusStandbyMode,
+} from './npm1212/userOtp/types';
+import {
     type ITermNpm1300 as ChargerITermNpm1300,
     type VTrickleFast1300 as ChargerVTrickleFast1300,
 } from './npm1300/charger/types';
@@ -847,89 +884,125 @@ export interface BatteryHealthProfileLoadUpdate {
 }
 
 export type UserOtpConfigChargerDropoutRecovery =
-    npm1210UserOtpConfigChargerDropoutRecovery;
+    | npm1210UserOtpConfigChargerDropoutRecovery
+    | npm1212UserOtpConfigChargerDropoutRecovery;
 export type UserOtpConfigChargerIBatLimLvl =
-    npm1210UserOtpConfigChargerIBatLimLvl;
+    | npm1210UserOtpConfigChargerIBatLimLvl
+    | npm1212UserOtpConfigChargerIBatLimLvl;
 export type UserOtpConfigChargerITermLvl =
     | npm1012UserOtpConfigChargerITermLvl
-    | npm1210UserOtpConfigChargerITermLvl;
+    | npm1210UserOtpConfigChargerITermLvl
+    | npm1212UserOtpConfigChargerITermLvl;
 export type UserOtpConfigChargerITrickleLvl =
     | npm1012UserOtpConfigChargerITrickleLvl
-    | npm1210UserOtpConfigChargerITrickleLvl;
+    | npm1210UserOtpConfigChargerITrickleLvl
+    | npm1212UserOtpConfigChargerITrickleLvl;
 export type UserOtpConfigChargerSoftstartCurrent =
     | npm1012UserOtpConfigChargerSoftstartCurrent
-    | npm1210UserOtpConfigChargerSoftstartCurrent;
+    | npm1210UserOtpConfigChargerSoftstartCurrent
+    | npm1212UserOtpConfigChargerSoftstartCurrent;
 export type UserOtpConfigChargerStartupMode =
-    npm1210UserOtpConfigChargerStartupMode;
+    | npm1210UserOtpConfigChargerStartupMode
+    | npm1212UserOtpConfigChargerStartupMode;
 export type UserOtpConfigChargerVBatLowLvl =
     | npm1012UserOtpConfigChargerVBatLowLvl
-    | npm1210UserOtpConfigChargerVBatLowLvl;
+    | npm1210UserOtpConfigChargerVBatLowLvl
+    | npm1212UserOtpConfigChargerVBatLowLvl;
 export type UserOtpConfigChargerVTrickleLvl =
     | npm1012UserOtpConfigChargerVTrickleLvl
-    | npm1210UserOtpConfigChargerVTrickleLvl;
+    | npm1210UserOtpConfigChargerVTrickleLvl
+    | npm1212UserOtpConfigChargerVTrickleLvl;
 export type UserOtpConfigRegulatorsBuckILimLvl =
-    npm1210UserOtpConfigRegulatorsBuckILimLvl;
+    | npm1210UserOtpConfigRegulatorsBuckILimLvl
+    | npm1212UserOtpConfigRegulatorsBuckILimLvl;
 export type UserOtpConfigRegulatorsBuckPowerModeControl =
-    npm1210UserOtpConfigRegulatorsBuckPowerModeControl;
+    | npm1210UserOtpConfigRegulatorsBuckPowerModeControl
+    | npm1212UserOtpConfigRegulatorsBuckPowerModeControl;
 export type UserOtpConfigRegulatorsBuckStartupILimLvl =
-    npm1210UserOtpConfigRegulatorsBuckStartupILimLvl;
+    | npm1210UserOtpConfigRegulatorsBuckStartupILimLvl
+    | npm1212UserOtpConfigRegulatorsBuckStartupILimLvl;
 export type UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentLPMode =
-    npm1210UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentLPMode;
+    | npm1210UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentLPMode
+    | npm1212UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentLPMode;
 export type UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentULPMode =
-    npm1210UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentULPMode;
+    | npm1210UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentULPMode
+    | npm1212UserOtpConfigRegulatorsBuckVOutComparatorBiasCurrentULPMode;
 export type UserOtpConfigRegulatorsBuckVOutSel =
     | npm1012UserOtpConfigRegulatorsBuckVOutSel
-    | npm1210UserOtpConfigRegulatorsBuckVOutSel;
+    | npm1210UserOtpConfigRegulatorsBuckVOutSel
+    | npm1212UserOtpConfigRegulatorsBuckVOutSel;
 export type UserOtpConfigRegulatorsLdoSoftStartILimLvl =
-    npm1012UserOtpConfigRegulatorsLdoSoftStartILimLvl;
+    | npm1012UserOtpConfigRegulatorsLdoSoftStartILimLvl
+    | npm1212UserOtpConfigRegulatorsLdoSoftStartILimLvl;
 export type UserOtpConfigRegulatorsLdoSoftStartTime =
-    npm1012UserOtpConfigRegulatorsLdoSoftStartTime;
+    | npm1012UserOtpConfigRegulatorsLdoSoftStartTime
+    | npm1212UserOtpConfigRegulatorsLdoSoftStartTime;
 export type UserOtpConfigRegulatorsLdoVOutSel =
-    npm1012UserOtpConfigRegulatorsLdoVOutSel;
+    | npm1012UserOtpConfigRegulatorsLdoVOutSel
+    | npm1212UserOtpConfigRegulatorsLdoVOutSel;
 export type UserOtpConfigRegulatorsColdStartSel =
-    npm1012UserOtpConfigRegulatorsColdStartSel;
+    | npm1012UserOtpConfigRegulatorsColdStartSel
+    | npm1212UserOtpConfigRegulatorsColdStartSel;
 export type UserOtpConfigRegulatorsColdStartSeq =
-    npm1012UserOtpConfigRegulatorsColdStartSeq;
+    | npm1012UserOtpConfigRegulatorsColdStartSeq
+    | npm1212UserOtpConfigRegulatorsColdStartSeq;
 export type UserOtpConfigSysFeatLongPressResetDebounce =
-    npm1210UserOtpConfigSysFeatLongPressResetDebounce;
+    | npm1210UserOtpConfigSysFeatLongPressResetDebounce
+    | npm1212UserOtpConfigSysFeatLongPressResetDebounce;
 export type UserOtpConfigSysFeatLongPressResetPinSel =
-    npm1210UserOtpConfigSysFeatLongPressResetPinSel;
-export type UserOtpConfigSysFeatPGPinSel = npm1210UserOtpConfigSysFeatPGPinSel;
+    | npm1210UserOtpConfigSysFeatLongPressResetPinSel
+    | npm1212UserOtpConfigSysFeatLongPressResetPinSel;
+export type UserOtpConfigSysFeatPGPinSel =
+    | npm1210UserOtpConfigSysFeatPGPinSel
+    | npm1212UserOtpConfigSysFeatPGPinSel;
 export type UserOtpConfigSysFeatPwrWait =
     | npm1012UserOtpConfigSysFeatPwrWait
-    | npm1210UserOtpConfigSysFeatPwrWait;
+    | npm1210UserOtpConfigSysFeatPwrWait
+    | npm1212UserOtpConfigSysFeatPwrWait;
 export type UserOtpConfigSysFeatShipVBusFilt =
-    npm1210UserOtpConfigSysFeatShipVBusFilt;
+    | npm1210UserOtpConfigSysFeatShipVBusFilt
+    | npm1212UserOtpConfigSysFeatShipVBusFilt;
 export type UserOtpConfigSysFeatShipVBusFiltTime =
-    npm1210UserOtpConfigSysFeatShipVBusFiltTime;
+    | npm1210UserOtpConfigSysFeatShipVBusFiltTime
+    | npm1212UserOtpConfigSysFeatShipVBusFiltTime;
 export type UserOtpConfigSysFeatShpHldDebounce =
     | npm1012UserOtpConfigSysFeatShpHldDebounce
-    | npm1210UserOtpConfigSysFeatShpHldDebounce;
+    | npm1210UserOtpConfigSysFeatShpHldDebounce
+    | npm1212UserOtpConfigSysFeatShpHldDebounce;
 export type UserOtpConfigSysFeatShpHldSlideSwitchPollTime =
-    npm1210UserOtpConfigSysFeatShpHldSlideSwitchPollTime;
+    | npm1210UserOtpConfigSysFeatShpHldSlideSwitchPollTime
+    | npm1212UserOtpConfigSysFeatShpHldSlideSwitchPollTime;
 export type UserOtpConfigSysFeatShpHldSlider =
-    npm1210UserOtpConfigSysFeatShpHldSlider;
+    | npm1210UserOtpConfigSysFeatShpHldSlider
+    | npm1212UserOtpConfigSysFeatShpHldSlider;
 export type UserOtpConfigSysFeatShpHldType =
-    npm1210UserOtpConfigSysFeatShpHldType;
+    | npm1210UserOtpConfigSysFeatShpHldType
+    | npm1212UserOtpConfigSysFeatShpHldType;
 export type UserOtpConfigSysFeatTwiSlaveAddress =
     npm1012UserOtpConfigSysFeatTwiSlaveAddress;
 export type UserOtpConfigSysFeatTwiTargetId0Addr =
-    npm1210UserOtpConfigSysFeatTwiTargetId0Addr;
+    | npm1210UserOtpConfigSysFeatTwiTargetId0Addr
+    | npm1212UserOtpConfigSysFeatTwiTargetId0Addr;
 export type UserOtpConfigSysFeatTwiTargetId1Addr =
-    npm1210UserOtpConfigSysFeatTwiTargetId1Addr;
+    | npm1210UserOtpConfigSysFeatTwiTargetId1Addr
+    | npm1212UserOtpConfigSysFeatTwiTargetId1Addr;
 export type UserOtpConfigSysFeatVBusDpmLvl =
-    npm1210UserOtpConfigSysFeatVBusDpmLvl;
+    | npm1210UserOtpConfigSysFeatVBusDpmLvl
+    | npm1212UserOtpConfigSysFeatVBusDpmLvl;
 export type UserOtpConfigSysFeatVBusILim0And1GndSel =
     npm1210UserOtpConfigSysFeatVBusILim0And1GndSel;
 export type UserOtpConfigSysFeatVBusILim0And1PinMap =
     npm1210UserOtpConfigSysFeatVBusILim0And1PinMap;
 export type UserOtpConfigSysFeatVBusILimControl =
-    npm1210UserOtpConfigSysFeatVBusILimControl;
+    | npm1210UserOtpConfigSysFeatVBusILimControl
+    | npm1212UserOtpConfigSysFeatVBusILimControl;
 export type UserOtpConfigSysFeatVBusILimLvl =
     | npm1012UserOtpConfigSysFeatVBusILimLvl
-    | npm1210UserOtpConfigSysFeatVBusILimLvl;
+    | npm1210UserOtpConfigSysFeatVBusILimLvl
+    | npm1212UserOtpConfigSysFeatVBusILimLvl;
 export type UserOtpConfigSysFeatVBusStandbyMode =
-    npm1210UserOtpConfigSysFeatVBusStandbyMode;
+    | npm1210UserOtpConfigSysFeatVBusStandbyMode
+    | npm1212UserOtpConfigSysFeatVBusStandbyMode;
 
 export type UserOtpConfig = {
     charger: boolean;
