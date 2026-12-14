@@ -535,6 +535,68 @@ export default ({
                 />
             </div>
 
+            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+                <div className="tw-w-full">
+                    <Toggle
+                        disabled={disabled || userOtp.updateInProgress}
+                        isToggled={userOtp.settings.chargerCoolChgEnable.value}
+                        label="Enable Cool Charging"
+                        onToggle={value => {
+                            module.set.configValue({
+                                key: 'chargerCoolChgEnable',
+                                value,
+                            });
+                        }}
+                    />
+                </div>
+                <Toggle
+                    disabled={
+                        disabled ||
+                        userOtp.updateInProgress ||
+                        userOtp.otpLocked ||
+                        userOtp.settings.chargerCoolChgEnable.lock
+                    }
+                    isToggled={userOtp.settings.chargerCoolChgEnable.program}
+                    onToggle={value =>
+                        module.set.configProgram({
+                            key: 'chargerCoolChgEnable',
+                            value,
+                        })
+                    }
+                />
+            </div>
+
+            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+                <div className="tw-w-full">
+                    <Toggle
+                        disabled={disabled || userOtp.updateInProgress}
+                        isToggled={userOtp.settings.chargerWarmChgEnable.value}
+                        label="Enable Warm Charging"
+                        onToggle={value => {
+                            module.set.configValue({
+                                key: 'chargerWarmChgEnable',
+                                value,
+                            });
+                        }}
+                    />
+                </div>
+                <Toggle
+                    disabled={
+                        disabled ||
+                        userOtp.updateInProgress ||
+                        userOtp.otpLocked ||
+                        userOtp.settings.chargerWarmChgEnable.lock
+                    }
+                    isToggled={userOtp.settings.chargerWarmChgEnable.program}
+                    onToggle={value =>
+                        module.set.configProgram({
+                            key: 'chargerWarmChgEnable',
+                            value,
+                        })
+                    }
+                />
+            </div>
+
             <div className="tw-flex tw-flex-row tw-gap-4">
                 <NumberInput
                     className="tw-w-full"
