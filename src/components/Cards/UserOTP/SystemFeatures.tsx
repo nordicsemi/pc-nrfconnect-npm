@@ -240,6 +240,43 @@ export default ({
             />
         </div>
 
+        {userOtp.settings.sysFeatLongPressResetEnable?.value !== undefined && (
+            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+                <div className="tw-w-full">
+                    <Toggle
+                        disabled={disabled || userOtp.updateInProgress}
+                        isToggled={
+                            userOtp.settings.sysFeatLongPressResetEnable.value
+                        }
+                        label="Enable Long Press Reset"
+                        onToggle={value =>
+                            module.set.configValue({
+                                key: 'sysFeatLongPressResetEnable',
+                                value,
+                            })
+                        }
+                    />
+                </div>
+                <Toggle
+                    disabled={
+                        disabled ||
+                        userOtp.updateInProgress ||
+                        userOtp.otpLocked ||
+                        userOtp.settings.sysFeatLongPressResetEnable.lock
+                    }
+                    isToggled={
+                        userOtp.settings.sysFeatLongPressResetEnable.program
+                    }
+                    onToggle={value =>
+                        module.set.configProgram({
+                            key: 'sysFeatLongPressResetEnable',
+                            value,
+                        })
+                    }
+                />
+            </div>
+        )}
+
         <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
             <div className="tw-w-full">
                 <Toggle
