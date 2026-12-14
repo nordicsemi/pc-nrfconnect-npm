@@ -16,6 +16,7 @@ import {
     configChargerIChgValuesAll,
     configChargerITermLvlKV,
     configChargerITrickleLvlKV,
+    configChargerSoftstartCurrentKV,
     configChargerVBatLowLvlKV,
     configChargerVTermLvlRange,
     configChargerVTrickleLvlKV,
@@ -24,6 +25,7 @@ import {
     configRegulatorsBuckVOutLvlRange,
     configRegulatorsBuckVOutSelKV,
     configRegulatorsColdStartSelKV,
+    configRegulatorsColdStartSeqKV,
     configRegulatorsLdoSoftStartILimLvlKV,
     configRegulatorsLdoSoftStartTimeKV,
     configRegulatorsLdoVOutSelKV,
@@ -78,6 +80,10 @@ export default class Module implements UserOtpModule {
             otpLocked: false,
             settings: {
                 charger: { ...settingDefaults, value: false },
+                chargerCoolChgEnable: {
+                    ...settingDefaults,
+                    value: defaultProperties.chargerCoolChgEnable.default,
+                },
                 chargerEnable: {
                     ...settingDefaults,
                     value: defaultProperties.chargerEnable.default,
@@ -107,6 +113,10 @@ export default class Module implements UserOtpModule {
                     ...settingDefaults,
                     value: defaultProperties.chargerJeitaEnable.default,
                 },
+                chargerSoftstartCurrent: {
+                    ...settingDefaults,
+                    value: defaultProperties.chargerSoftstartCurrent.default,
+                },
                 chargerVBatLowChgEnable: {
                     ...settingDefaults,
                     value: defaultProperties.chargerVBatLowChgEnable.default,
@@ -134,6 +144,10 @@ export default class Module implements UserOtpModule {
                 chargerVWeakLvl: {
                     ...settingDefaults,
                     value: defaultProperties.chargerVWeakLvl.default,
+                },
+                chargerWarmChgEnable: {
+                    ...settingDefaults,
+                    value: defaultProperties.chargerWarmChgEnable.default,
                 },
                 chargerWeakChgEnable: {
                     ...settingDefaults,
@@ -177,6 +191,10 @@ export default class Module implements UserOtpModule {
                     ...settingDefaults,
                     value: defaultProperties.regulatorsColdStartSel.default,
                 },
+                regulatorsColdStartSeq: {
+                    ...settingDefaults,
+                    value: defaultProperties.regulatorsColdStartSeq.default,
+                },
                 regulatorsLdoSoftStartILimLvl: {
                     ...settingDefaults,
                     value: defaultProperties.regulatorsLdoSoftStartILimLvl
@@ -195,6 +213,16 @@ export default class Module implements UserOtpModule {
                     ...settingDefaults,
                     value: defaultProperties.sysFeatBootMonEnable.default,
                 },
+                sysFeatHibernateWakeupByButtonEnable: {
+                    ...settingDefaults,
+                    value: defaultProperties
+                        .sysFeatHibernateWakeupByButtonEnable.default,
+                },
+                sysFeatLongPressResetEnable: {
+                    ...settingDefaults,
+                    value: defaultProperties.sysFeatLongPressResetEnable
+                        .default,
+                },
                 sysFeatPwrWait: {
                     ...settingDefaults,
                     value: defaultProperties.sysFeatPwrWait.default,
@@ -207,11 +235,6 @@ export default class Module implements UserOtpModule {
                     ...settingDefaults,
                     value: defaultProperties.sysFeatShpHldDebounceEnable
                         .default,
-                },
-                sysFeatHibernateWakeupByButtonEnable: {
-                    ...settingDefaults,
-                    value: defaultProperties
-                        .sysFeatHibernateWakeupByButtonEnable.default,
                 },
                 sysFeatTwiSlaveAddress: {
                     ...settingDefaults,
@@ -258,6 +281,9 @@ export default class Module implements UserOtpModule {
             configChargerITrickleLvl: configChargerITrickleLvlKV.map(
                 ([key, val]) => ({ label: val, value: key }),
             ),
+            configChargerSoftstartCurrent: configChargerSoftstartCurrentKV.map(
+                ([key, val]) => ({ label: val, value: key }),
+            ),
             configChargerVBatLowLvl: configChargerVBatLowLvlKV.map(
                 ([key, val]) => ({ label: val, value: key }),
             ),
@@ -268,6 +294,9 @@ export default class Module implements UserOtpModule {
                 ([key, val]) => ({ label: val, value: key }),
             ),
             configRegulatorsColdStartSel: configRegulatorsColdStartSelKV.map(
+                ([key, val]) => ({ label: val, value: key }),
+            ),
+            configRegulatorsColdStartSeq: configRegulatorsColdStartSeqKV.map(
                 ([key, val]) => ({ label: val, value: key }),
             ),
             configRegulatorsLdoSoftStartILimLvl:

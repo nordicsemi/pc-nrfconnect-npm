@@ -60,6 +60,19 @@ export const configChargerITrickleLvlKV = configChargerITermLvlKV;
 const configChargerITrickleLvlKeys = configChargerITermLvlKeys;
 export type ConfigChargerITrickleLvl = ConfigChargerITermLvl;
 
+export const configChargerSoftstartCurrentKV = [
+    ['10mA', '10 mA'],
+    ['20mA', '20 mA'],
+    ['40mA', '40 mA'],
+    ['80mA', '80 mA'],
+] as const;
+export const configChargerSoftstartCurrentKeys =
+    configChargerSoftstartCurrentKV.map(kv => kv[0]);
+export const configChargerSoftstartCurrentValues =
+    configChargerSoftstartCurrentKV.map(kv => kv[1]);
+export type ConfigChargerSoftstartCurrent =
+    (typeof configChargerSoftstartCurrentKeys)[number];
+
 export const configChargerVTermLvlRange = {
     min: 3.5, // V
     max: 4.65,
@@ -141,6 +154,16 @@ const configRegulatorsColdStartSelKeys = configRegulatorsColdStartSelKV.map(
 );
 export type ConfigRegulatorsColdStartSel =
     (typeof configRegulatorsColdStartSelKeys)[number];
+
+export const configRegulatorsColdStartSeqKV = [
+    ['off', 'Parallel (start BUCK and LDO1 at the same time)'],
+    ['on', 'Sequential (start LDO1 after BUCK has started)'],
+] as const;
+const configRegulatorsColdStartSeqKeys = configRegulatorsColdStartSeqKV.map(
+    kv => kv[0],
+);
+export type ConfigRegulatorsColdStartSeq =
+    (typeof configRegulatorsColdStartSeqKeys)[number];
 
 export const configRegulatorsLdoSoftStartILimLvlKV = [
     ['20mA/25mA', '20mA / 25mA'],
@@ -330,6 +353,10 @@ const parseChargerVBatLowLvl = (msg: string) =>
     configChargerVBatLowLvlKeys.find(
         v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
     );
+const parseChargerSoftstartCurrent = (msg: string) =>
+    configChargerSoftstartCurrentKeys.find(
+        v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
+    );
 const parseChargerVTrickleLvl = (msg: string) =>
     configChargerVTrickleLvlKeys.find(
         v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
@@ -342,7 +369,10 @@ const parseRegulatorsColdStartSel = (msg: string) =>
     configRegulatorsColdStartSelKeys.find(
         v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
     );
-
+const parseRegulatorsColdStartSeq = (msg: string) =>
+    configRegulatorsColdStartSeqKeys.find(
+        v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
+    );
 const parseRegulatorsLdoSoftStartILimLvl = (msg: string) =>
     configRegulatorsLdoSoftStartILimLvlKeys.find(
         v => v.toLowerCase() === parseValueFromMessage(msg)?.toLowerCase(),
@@ -373,6 +403,7 @@ const parseSysFeatVBusILimLvl = (msg: string) =>
     );
 
 export type Config = {
+    chargerCoolChgEnable: boolean;
     chargerEnable: boolean;
     chargerIChgCoolLvl: number;
     chargerIChgDouble: boolean;
@@ -381,6 +412,7 @@ export type Config = {
     chargerITermLvl: ConfigChargerITermLvl;
     chargerITrickleLvl: ConfigChargerITrickleLvl;
     chargerJeitaEnable: boolean;
+    chargerSoftstartCurrent: ConfigChargerSoftstartCurrent;
     chargerVBatLowChgEnable: boolean;
     chargerVBatLowLvl: ConfigChargerVBatLowLvl;
     chargerVTermCoolLvl: number;
@@ -388,6 +420,7 @@ export type Config = {
     chargerVTermWarmLvl: number;
     chargerVTrickleLvl: ConfigChargerVTrickleLvl;
     chargerVWeakLvl: number;
+    chargerWarmChgEnable: boolean;
     chargerWeakChgEnable: boolean;
     gpio0InputBufferAndPullDownEnable: boolean;
     gpio1InputBufferAndPullDownEnable: boolean;
@@ -397,14 +430,16 @@ export type Config = {
     regulatorsBuckVOutLvl: number;
     regulatorsBuckVOutSel: ConfigRegulatorsBuckVOutSel;
     regulatorsColdStartSel: ConfigRegulatorsColdStartSel;
+    regulatorsColdStartSeq: ConfigRegulatorsColdStartSeq;
     regulatorsLdoSoftStartILimLvl: ConfigRegulatorsLdoSoftStartILimLvl;
     regulatorsLdoSoftStartTime: ConfigRegulatorsLdoSoftStartTime;
     regulatorsLdoVOutSel: ConfigRegulatorsLdoVOutSel;
     sysFeatBootMonEnable: boolean;
+    sysFeatHibernateWakeupByButtonEnable: boolean;
+    sysFeatLongPressResetEnable: boolean;
     sysFeatPwrWait: ConfigSysFeatPwrWait;
     sysFeatShpHldDebounce: ConfigSysFeatShpHldDebounce;
     sysFeatShpHldDebounceEnable: boolean;
-    sysFeatHibernateWakeupByButtonEnable: boolean;
     sysFeatTwiSlaveAddress: ConfigSysFeatTwiSlaveAddress;
     sysFeatVBusILimLvl: ConfigSysFeatVBusILimLvl;
 };
@@ -423,6 +458,13 @@ type ConfigProperties = {
 const boolValues = [false, true] as const;
 
 export const defaultProperties: ConfigProperties = {
+    chargerCoolChgEnable: {
+        convertToString: convertToStringFromBoolToOnOffInverted,
+        default: true,
+        fwKey: 'CHARGER.ENABLE.COOLCHG',
+        parser: parseOnOffInverted,
+        values: boolValues,
+    },
     chargerEnable: {
         convertToString: convertToStringDefault,
         default: false,
@@ -479,6 +521,13 @@ export const defaultProperties: ConfigProperties = {
         parser: parseOnOff,
         values: boolValues,
     },
+    chargerSoftstartCurrent: {
+        convertToString: convertToStringDefault,
+        default: '10mA',
+        fwKey: 'CHARGER.VWEAK.SOFTSTARTSEL',
+        parser: parseChargerSoftstartCurrent,
+        values: configChargerSoftstartCurrentKeys,
+    },
     chargerVBatLowChgEnable: {
         convertToString: convertToStringFromBoolToOnOffInverted,
         default: true,
@@ -527,6 +576,13 @@ export const defaultProperties: ConfigProperties = {
         fwKey: 'CHARGER.VWEAK.LVL',
         parser: parseFloat,
         values: configChargerVWeakLvlValues,
+    },
+    chargerWarmChgEnable: {
+        convertToString: convertToStringFromBoolToOnOffInverted,
+        default: true,
+        fwKey: 'CHARGER.ENABLE.WARMCHG',
+        parser: parseOnOffInverted,
+        values: boolValues,
     },
     chargerWeakChgEnable: {
         convertToString: convertToStringDefault,
@@ -591,6 +647,13 @@ export const defaultProperties: ConfigProperties = {
         parser: parseRegulatorsColdStartSel,
         values: configRegulatorsColdStartSelKeys,
     },
+    regulatorsColdStartSeq: {
+        convertToString: convertToStringDefault,
+        default: 'off',
+        fwKey: 'MAIN.START.SEQ',
+        parser: parseRegulatorsColdStartSeq,
+        values: configRegulatorsColdStartSeqKeys,
+    },
     regulatorsLdoSoftStartILimLvl: {
         convertToString: convertToStringDefault,
         default: '20mA/25mA',
@@ -623,6 +686,13 @@ export const defaultProperties: ConfigProperties = {
         convertToString: convertToStringFromBoolToOnOffInverted,
         default: true,
         fwKey: 'RESET.SHPHLD.WAKEUP',
+        parser: parseOnOffInverted,
+        values: boolValues,
+    },
+    sysFeatLongPressResetEnable: {
+        convertToString: convertToStringFromBoolToOnOffInverted,
+        default: true,
+        fwKey: 'RESET.CONFIG.LONGPRESS',
         parser: parseOnOffInverted,
         values: boolValues,
     },
@@ -692,6 +762,7 @@ const vTermTestValues = [
 ] as const;
 
 export const configTestValues: ConfigTestValues = {
+    chargerCoolChgEnable: { values: onOffTestValues },
     chargerEnable: { values: onOffTestValues },
     chargerIChgCoolLvl: { values: iChgTestValues },
     chargerIChgLvl: { values: iChgTestValues },
@@ -699,6 +770,7 @@ export const configTestValues: ConfigTestValues = {
     chargerITermLvl: { values: [{ input: '3.125%', output: '3.125%' }] },
     chargerITrickleLvl: { values: [{ input: '3.125%', output: '3.125%' }] },
     chargerJeitaEnable: { values: onOffTestValues },
+    chargerSoftstartCurrent: { values: [{ input: '20mA', output: '20mA' }] },
     chargerVBatLowChgEnable: { values: onOffTestValues },
     chargerVBatLowLvl: { values: [{ input: 'on', output: 'on' }] },
     chargerVTermCoolLvl: { values: vTermTestValues },
@@ -706,6 +778,7 @@ export const configTestValues: ConfigTestValues = {
     chargerVTermWarmLvl: { values: vTermTestValues },
     chargerVTrickleLvl: { values: [{ input: '2.7 V', output: '2.7 V' }] },
     chargerVWeakLvl: { values: [{ input: '2.7V', output: 2.7 }] },
+    chargerWarmChgEnable: { values: onOffTestValues },
     chargerWeakChgEnable: { values: onOffTestValues },
     gpio0InputBufferAndPullDownEnable: { values: onOffTestValues },
     gpio1InputBufferAndPullDownEnable: { values: onOffTestValues },
@@ -717,6 +790,7 @@ export const configTestValues: ConfigTestValues = {
         values: [{ input: 'on', output: 'on' }],
     },
     regulatorsColdStartSel: { values: [{ input: 'Ldosw', output: 'Ldosw' }] },
+    regulatorsColdStartSeq: { values: [{ input: 'on', output: 'on' }] },
     regulatorsLdoSoftStartILimLvl: {
         values: [{ input: '30mA/40mA', output: '30mA/40mA' }],
     },
@@ -728,6 +802,9 @@ export const configTestValues: ConfigTestValues = {
     },
     sysFeatBootMonEnable: { values: onOffTestValues },
     sysFeatHibernateWakeupByButtonEnable: { values: onOffTestValues },
+    sysFeatLongPressResetEnable: {
+        values: onOffTestValues,
+    },
     sysFeatPwrWait: { values: [{ input: '150ms', output: '150ms' }] },
     sysFeatShpHldDebounce: {
         values: [{ input: '500ms', output: '500ms' }],
@@ -753,82 +830,89 @@ type UicrBits = {
 };
 
 export const uicrBits: UicrBits = {
-    chargerEnable: { bitOffset: 8, numBits: 1, values: [false, true] },
-    chargerIChgCoolLvl: { bitOffset: 32, numBits: 8, values: undefined },
-    chargerIChgDouble: { bitOffset: 15, numBits: 1, values: [false, true] },
-    chargerIChgLvl: { bitOffset: 16, numBits: 8, values: undefined },
-    chargerIChgWarmLvl: { bitOffset: 24, numBits: 8, values: undefined },
+    chargerEnable: { bitOffset: 9, numBits: 1, values: [false, true] },
+    chargerCoolChgEnable: { bitOffset: 14, numBits: 1, values: [true, false] },
+    chargerIChgCoolLvl: { bitOffset: 33, numBits: 8, values: undefined },
+    chargerIChgDouble: { bitOffset: 16, numBits: 1, values: [false, true] },
+    chargerIChgLvl: { bitOffset: 17, numBits: 8, values: undefined },
+    chargerIChgWarmLvl: { bitOffset: 25, numBits: 8, values: undefined },
     chargerITermLvl: {
-        bitOffset: 40,
+        bitOffset: 41,
         numBits: 3,
         values: configChargerITermLvlKeys,
     },
     chargerITrickleLvl: {
-        bitOffset: 43,
+        bitOffset: 44,
         numBits: 3,
         values: configChargerITrickleLvlKeys,
     },
-    chargerJeitaEnable: { bitOffset: 9, numBits: 1, values: [false, true] },
+    chargerJeitaEnable: { bitOffset: 10, numBits: 1, values: [false, true] },
+    chargerSoftstartCurrent: {
+        bitOffset: 74,
+        numBits: 2,
+        values: configChargerSoftstartCurrentKeys,
+    },
     chargerVBatLowChgEnable: {
-        bitOffset: 10,
+        bitOffset: 11,
         numBits: 1,
         values: [true, false],
     },
     chargerVBatLowLvl: {
-        bitOffset: 11,
+        bitOffset: 12,
         numBits: 1,
         values: configChargerVBatLowLvlKeys,
     },
     chargerVTermCoolLvl: {
-        bitOffset: 60,
+        bitOffset: 61,
         numBits: 7,
         values: configChargerVTermLvlValues,
     },
     chargerVTermLvl: {
-        bitOffset: 46,
+        bitOffset: 47,
         numBits: 7,
         values: configChargerVTermLvlValues,
     },
     chargerVTermWarmLvl: {
-        bitOffset: 53,
+        bitOffset: 54,
         numBits: 7,
         values: configChargerVTermLvlValues,
     },
     chargerVTrickleLvl: {
-        bitOffset: 67,
+        bitOffset: 68,
         numBits: 2,
         values: configChargerVTrickleLvlKeys,
     },
     chargerVWeakLvl: {
-        bitOffset: 69,
+        bitOffset: 70,
         numBits: 4,
         values: configChargerVWeakLvlValues,
     },
-    chargerWeakChgEnable: { bitOffset: 12, numBits: 1, values: [false, true] },
+    chargerWarmChgEnable: { bitOffset: 15, numBits: 1, values: [true, false] },
+    chargerWeakChgEnable: { bitOffset: 13, numBits: 1, values: [false, true] },
     gpio0InputBufferAndPullDownEnable: {
-        bitOffset: 3,
-        numBits: 1,
-        values: [true, false],
-    },
-    gpio1InputBufferAndPullDownEnable: {
         bitOffset: 4,
         numBits: 1,
         values: [true, false],
     },
-    gpio2InputBufferAndPullDownEnable: {
+    gpio1InputBufferAndPullDownEnable: {
         bitOffset: 5,
         numBits: 1,
         values: [true, false],
     },
-    mainOtpLockState: { bitOffset: 92, numBits: 1, values: [false, true] },
+    gpio2InputBufferAndPullDownEnable: {
+        bitOffset: 6,
+        numBits: 1,
+        values: [true, false],
+    },
+    mainOtpLockState: { bitOffset: 96, numBits: 1, values: [false, true] },
     mainOtpLockVersion: {
-        bitOffset: 93,
+        bitOffset: 97,
         numBits: 7,
         values: configMainOtpLockVersionValues,
     },
-    regulatorsBuckVOutLvl: { bitOffset: 74, numBits: 6, values: undefined },
+    regulatorsBuckVOutLvl: { bitOffset: 77, numBits: 6, values: undefined },
     regulatorsBuckVOutSel: {
-        bitOffset: 73,
+        bitOffset: 76,
         numBits: 1,
         values: configRegulatorsBuckVOutSelKeys,
     },
@@ -837,39 +921,49 @@ export const uicrBits: UicrBits = {
         numBits: 2,
         values: configRegulatorsColdStartSelKeys,
     },
+    regulatorsColdStartSeq: {
+        bitOffset: 3,
+        numBits: 1,
+        values: configRegulatorsColdStartSeqKeys,
+    },
     regulatorsLdoSoftStartILimLvl: {
-        bitOffset: 81,
+        bitOffset: 84,
         numBits: 2,
         values: configRegulatorsLdoSoftStartILimLvlKeys,
     },
     regulatorsLdoSoftStartTime: {
-        bitOffset: 83,
+        bitOffset: 86,
         numBits: 2,
         values: configRegulatorsLdoSoftStartTimeKeys,
     },
     regulatorsLdoVOutSel: {
-        bitOffset: 80,
-        numBits: 2,
+        bitOffset: 83,
+        numBits: 1,
         values: configRegulatorsLdoVOutSelKeys,
     },
-    sysFeatBootMonEnable: { bitOffset: 85, numBits: 1, values: [false, true] },
+    sysFeatBootMonEnable: { bitOffset: 88, numBits: 1, values: [false, true] },
     sysFeatHibernateWakeupByButtonEnable: {
+        bitOffset: 95,
+        numBits: 1,
+        values: [true, false],
+    },
+    sysFeatLongPressResetEnable: {
         bitOffset: 91,
         numBits: 1,
         values: [true, false],
     },
     sysFeatPwrWait: {
-        bitOffset: 86,
+        bitOffset: 89,
         numBits: 2,
         values: configSysFeatPwrWaitKeys,
     },
     sysFeatShpHldDebounce: {
-        bitOffset: 89,
+        bitOffset: 93,
         numBits: 2,
         values: configSysFeatShpHldDebounceKeys,
     },
     sysFeatShpHldDebounceEnable: {
-        bitOffset: 88,
+        bitOffset: 92,
         numBits: 1,
         values: [true, false],
     },
@@ -879,7 +973,7 @@ export const uicrBits: UicrBits = {
         values: configSysFeatTwiSlaveAddressKeys,
     },
     sysFeatVBusILimLvl: {
-        bitOffset: 6,
+        bitOffset: 7,
         numBits: 2,
         values: configSysFeatVBusILimLvlKeys,
     },
