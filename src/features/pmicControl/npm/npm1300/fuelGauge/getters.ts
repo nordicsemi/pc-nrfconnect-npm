@@ -15,13 +15,8 @@ export class FuelGaugeGet {
 
     all() {
         this.enabled();
-        this.activeBatteryModel();
         this.storedBatteryModel();
-
-        this.batteryHealthEnabled();
-        this.ratedMinBatteryCapacity();
-        this.batteryReplacementDetection();
-        this.quickConvergenceMode();
+        this.activeBatteryModel();
     }
 
     enabled() {
