@@ -111,6 +111,50 @@ export default ({
                     </div>
                 )}
 
+            {module.values.configRegulatorsColdStartSeq !== undefined &&
+                userOtp.settings.regulatorsColdStartSeq?.value !==
+                    undefined && (
+                    <div className="tw-flex tw-flex-row tw-gap-4">
+                        <Dropdown
+                            disabled={disabled || userOtp.updateInProgress}
+                            items={module.values.configRegulatorsColdStartSeq}
+                            label="Cold Start Sequential Powerup"
+                            onSelect={item =>
+                                module.set.configValue({
+                                    key: 'regulatorsColdStartSeq',
+                                    value: item.value,
+                                })
+                            }
+                            selectedItem={
+                                module.values.configRegulatorsColdStartSeq.find(
+                                    item =>
+                                        item.value ===
+                                        userOtp.settings.regulatorsColdStartSeq
+                                            ?.value,
+                                ) ??
+                                module.values.configRegulatorsColdStartSeq[0]
+                            }
+                        />
+                        <Toggle
+                            disabled={
+                                disabled ||
+                                userOtp.updateInProgress ||
+                                userOtp.otpLocked ||
+                                userOtp.settings.regulatorsColdStartSeq.lock
+                            }
+                            isToggled={
+                                userOtp.settings.regulatorsColdStartSeq.program
+                            }
+                            onToggle={value => {
+                                module.set.configProgram({
+                                    key: 'regulatorsColdStartSeq',
+                                    value,
+                                });
+                            }}
+                        />
+                    </div>
+                )}
+
             <div className="tw-flex tw-flex-row tw-gap-4">
                 <Dropdown
                     disabled={disabled || userOtp.updateInProgress}
