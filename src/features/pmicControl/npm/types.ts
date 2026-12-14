@@ -61,10 +61,12 @@ import type { Mode as TimerMode1012 } from './npm1012/timerConfig/types';
 import type {
     ConfigChargerITermLvl as npm1012UserOtpConfigChargerITermLvl,
     ConfigChargerITrickleLvl as npm1012UserOtpConfigChargerITrickleLvl,
+    ConfigChargerSoftstartCurrent as npm1012UserOtpConfigChargerSoftstartCurrent,
     ConfigChargerVBatLowLvl as npm1012UserOtpConfigChargerVBatLowLvl,
     ConfigChargerVTrickleLvl as npm1012UserOtpConfigChargerVTrickleLvl,
     ConfigRegulatorsBuckVOutSel as npm1012UserOtpConfigRegulatorsBuckVOutSel,
     ConfigRegulatorsColdStartSel as npm1012UserOtpConfigRegulatorsColdStartSel,
+    ConfigRegulatorsColdStartSeq as npm1012UserOtpConfigRegulatorsColdStartSeq,
     ConfigRegulatorsLdoSoftStartILimLvl as npm1012UserOtpConfigRegulatorsLdoSoftStartILimLvl,
     ConfigRegulatorsLdoSoftStartTime as npm1012UserOtpConfigRegulatorsLdoSoftStartTime,
     ConfigRegulatorsLdoVOutSel as npm1012UserOtpConfigRegulatorsLdoVOutSel,
@@ -663,6 +665,8 @@ export interface BatteryHealthProfileLoadUpdate {
 export type UserOtpConfigChargerITermLvl = npm1012UserOtpConfigChargerITermLvl;
 export type UserOtpConfigChargerITrickleLvl =
     npm1012UserOtpConfigChargerITrickleLvl;
+export type UserOtpConfigChargerSoftstartCurrent =
+    npm1012UserOtpConfigChargerSoftstartCurrent;
 export type UserOtpConfigChargerVBatLowLvl =
     npm1012UserOtpConfigChargerVBatLowLvl;
 export type UserOtpConfigChargerVTrickleLvl =
@@ -677,6 +681,8 @@ export type UserOtpConfigRegulatorsLdoVOutSel =
     npm1012UserOtpConfigRegulatorsLdoVOutSel;
 export type UserOtpConfigRegulatorsColdStartSel =
     npm1012UserOtpConfigRegulatorsColdStartSel;
+export type UserOtpConfigRegulatorsColdStartSeq =
+    npm1012UserOtpConfigRegulatorsColdStartSeq;
 export type UserOtpConfigSysFeatPwrWait = npm1012UserOtpConfigSysFeatPwrWait;
 export type UserOtpConfigSysFeatShpHldDebounce =
     npm1012UserOtpConfigSysFeatShpHldDebounce;
@@ -687,6 +693,7 @@ export type UserOtpConfigSysFeatVBusILimLvl =
 
 export type UserOtpConfig = {
     charger: boolean;
+    chargerCoolChgEnable: boolean;
     chargerEnable: boolean;
     chargerIChgCoolLvl: number;
     chargerIChgDouble: boolean;
@@ -694,6 +701,7 @@ export type UserOtpConfig = {
     chargerIChgWarmLvl: number;
     chargerITermLvl: UserOtpConfigChargerITermLvl;
     chargerITrickleLvl: UserOtpConfigChargerITrickleLvl;
+    chargerSoftstartCurrent: UserOtpConfigChargerSoftstartCurrent;
     chargerJeitaEnable: boolean;
     chargerVBatLowChgEnable: boolean;
     chargerVBatLowLvl: UserOtpConfigChargerVBatLowLvl;
@@ -702,6 +710,7 @@ export type UserOtpConfig = {
     chargerVTermWarmLvl: number;
     chargerVTrickleLvl: UserOtpConfigChargerVTrickleLvl;
     chargerVWeakLvl: number;
+    chargerWarmChgEnable: boolean;
     chargerWeakChgEnable: boolean;
     gpio: boolean;
     gpio0InputBufferAndPullDownEnable: boolean;
@@ -722,9 +731,11 @@ export type UserOtpConfig = {
     sysFeatVBusILimLvl: UserOtpConfigSysFeatVBusILimLvl;
 
     regulatorsColdStartSel?: UserOtpConfigRegulatorsColdStartSel;
+    regulatorsColdStartSeq?: UserOtpConfigRegulatorsColdStartSeq;
     regulatorsLdoSoftStartILimLvl?: UserOtpConfigRegulatorsLdoSoftStartILimLvl;
     regulatorsLdoSoftStartTime?: UserOtpConfigRegulatorsLdoSoftStartTime;
     regulatorsLdoVOutSel?: UserOtpConfigRegulatorsLdoVOutSel;
+    sysFeatLongPressResetEnable?: boolean;
     sysFeatTwiSlaveAddress?: UserOtpConfigSysFeatTwiSlaveAddress;
 };
 
@@ -804,6 +815,10 @@ export interface UserOtpModule {
             label: string;
             value: UserOtpConfigChargerITrickleLvl;
         }[];
+        configChargerSoftstartCurrent: {
+            label: string;
+            value: UserOtpConfigChargerSoftstartCurrent;
+        }[];
         configChargerVBatLowLvl: {
             label: string;
             value: UserOtpConfigChargerVBatLowLvl;
@@ -832,6 +847,10 @@ export interface UserOtpModule {
         configRegulatorsColdStartSel?: {
             label: string;
             value: UserOtpConfigRegulatorsColdStartSel;
+        }[];
+        configRegulatorsColdStartSeq?: {
+            label: string;
+            value: UserOtpConfigRegulatorsColdStartSeq;
         }[];
         configRegulatorsLdoVOutSel?: {
             label: string;
