@@ -13,116 +13,110 @@ import {
     parseColonBasedAnswer,
     parseOnOff,
     parseToFloat,
-    parseToNumber,
     toRegex,
 } from '../../pmicHelpers';
 import { type Ldo, LdoModeValues, LdoVOutSelValues } from '../../types';
-import { onOffControlValues } from './types';
+import {
+    onOffControlValues,
+    softStartILimKeysForIndex,
+    softStartTimeKeysForIndex,
+} from './types';
 
 export default (
     shellParser: ShellParser | undefined,
     eventEmitter: NpmEventEmitter,
     index: number,
 ) => {
+    if (!shellParser) {
+        return [];
+    }
+
     const cleanupCallbacks = [];
 
-    if (shellParser) {
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex(
-                    'npm1012 ldosw activedischarge',
-                    true,
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw activedischarge', true, index, onOffRegex),
+            res => {
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        activeDischarge: parseOnOff(res),
+                    },
                     index,
-                    onOffRegex,
-                ),
-                res => {
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            activeDischarge: parseOnOff(res),
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
+                );
+            },
+            noop,
+        ),
+    );
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw enable', true, index, onOffRegex),
-                res => {
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            enabled: parseOnOff(res),
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw enable', true, index, onOffRegex),
+            res => {
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        enabled: parseOnOff(res),
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw ocp', true, index, onOffRegex),
-                res => {
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            overcurrentProtection: parseOnOff(res),
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw ocp', true, index, onOffRegex),
+            res => {
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        overcurrentProtection: parseOnOff(res),
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw enablectrl', true, index, '(\\w+)'),
-                res => {
-                    const result = parseColonBasedAnswer(res).toLowerCase();
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw enablectrl', true, index, '(\\w+)'),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const onOffControl = onOffControlValues.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (onOffControl === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        onOffControl,
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-                    const onOffControl = onOffControlValues.find(
-                        elem => elem.toLowerCase() === result,
-                    );
-
-                    if (onOffControl === undefined) {
-                        return;
-                    }
-
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            onOffControl,
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
-
+    // Ldo / Load Switch 1 only, disabled for Load Switch 2
+    if (index === 0) {
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
                 toRegex('npm1012 ldosw mode', true, index, '(\\w+)'),
-                res => {
-                    if (index === 1) {
-                        return; // Disabled for Load Switch 2
-                    }
-
-                    const result = parseColonBasedAnswer(res).toLowerCase();
-
+                msg => {
+                    const res = parseColonBasedAnswer(msg)?.toLowerCase();
                     const mode = LdoModeValues.find(
-                        elem => elem.toLowerCase() === result,
+                        v => v.toLowerCase() === res,
                     );
                     if (mode === undefined) {
                         return;
                     }
-
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
@@ -134,77 +128,83 @@ export default (
                 noop,
             ),
         );
+    }
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw softstart', true, index, onOffRegex),
-                res => {
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            softStart: parseOnOff(res),
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw softstart', true, index, onOffRegex),
+            res => {
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        softStart: parseOnOff(res),
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw softstartilim', true, index, '(\\w+)'),
-                res => {
-                    const result = parseToNumber(res);
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw softstartilim', true, index, '(\\w+)'),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const softStartCurrent = softStartILimKeysForIndex(index).find(
+                    v => v.toLowerCase() === res,
+                );
+                if (softStartCurrent === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        softStartCurrent,
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            softStartCurrent: Number.isNaN(result) ? 0 : result,
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 ldosw softstarttime', true, index, '(\\w+)'),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const softStartTime = softStartTimeKeysForIndex(index).find(
+                    v => v.toLowerCase() === res,
+                );
+                if (softStartTime === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Ldo>(
+                    'onLdoUpdate',
+                    {
+                        softStartTime,
+                    },
+                    index,
+                );
+            },
+            noop,
+        ),
+    );
 
-        cleanupCallbacks.push(
-            shellParser.registerCommandCallback(
-                toRegex('npm1012 ldosw softstarttime', true, index, '(\\w+)'),
-                res => {
-                    const result = parseToFloat(res);
-
-                    eventEmitter.emitPartialEvent<Ldo>(
-                        'onLdoUpdate',
-                        {
-                            softStartTime: Number.isNaN(result) ? 0 : result,
-                        },
-                        index,
-                    );
-                },
-                noop,
-            ),
-        );
-
+    // Ldo / Load Switch 1 only
+    if (index === 0) {
         cleanupCallbacks.push(
             shellParser.registerCommandCallback(
                 toRegex('npm1012 ldosw voutselctrl', true, index, '(\\w+)'),
-                res => {
-                    if (index === 1) {
-                        return; // Disabled for Load Switch 2
-                    }
-
-                    const result = parseColonBasedAnswer(res).toLowerCase();
-
+                msg => {
+                    const res = parseColonBasedAnswer(msg)?.toLowerCase();
                     const vOutSel = LdoVOutSelValues.find(
-                        elem => elem.toLowerCase() === result,
+                        v => v.toLowerCase() === res,
                     );
-
                     if (vOutSel === undefined) {
                         return;
                     }
-
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
@@ -221,10 +221,6 @@ export default (
             shellParser.registerCommandCallback(
                 toRegex('npm1012 ldosw vout software', true, index),
                 res => {
-                    if (index === 1) {
-                        return; // Disabled for Load Switch 2
-                    }
-
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {
@@ -241,10 +237,6 @@ export default (
             shellParser.registerCommandCallback(
                 toRegex('npm1012 ldosw weakpull', true, index, onOffRegex),
                 res => {
-                    if (index === 1) {
-                        return; // Disabled for Load Switch 2
-                    }
-
                     eventEmitter.emitPartialEvent<Ldo>(
                         'onLdoUpdate',
                         {

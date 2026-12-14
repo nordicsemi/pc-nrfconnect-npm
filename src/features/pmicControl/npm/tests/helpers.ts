@@ -8,7 +8,13 @@ import {
     type ShellParser,
     type ShellParserCallbacks as Callbacks,
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+import pmicControlReducer, {
+    setCharger,
+    setLdos,
+    setUserOtp,
+} from '../../pmicControlSlice';
 import type BaseNpmDevice from '../basePmicDevice';
 import {
     type Boost,
@@ -20,6 +26,7 @@ import {
     type Ldo,
     type LED,
     type LowPowerConfig,
+    type ModuleParams,
     type OnBoardLoad,
     type PartialUpdate,
     type PmicDialog,
@@ -28,18 +35,42 @@ import {
     type SysReg,
     type TimerConfig,
     type USBPower,
+    type UserOtp,
+    type UserOtpConfigSettingUpdatePayload,
 } from '../types';
 
 export const setupMocksBase = (
     createNpmDevice: (
-        shellParser: ShellParser | undefined,
-        dialogHandler: ((dialog: PmicDialog) => void) | null,
+        shellParser: ModuleParams['shellParser'],
+        dialogHandler: ModuleParams['dialogHandler'],
+        fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) => BaseNpmDevice,
-    shellParser: ShellParser | undefined = undefined,
+    shellParser: ModuleParams['shellParser'] = undefined,
 ) => {
+    const store = configureStore({
+        reducer: combineReducers({
+            pmicControl: pmicControlReducer,
+        }),
+    });
+
+    const fetchCurrentState = () => store.getState().pmicControl;
+
     const mockDialogHandler = jest.fn((_pmicDialog: PmicDialog) => {});
 
-    const pmic = createNpmDevice(shellParser, mockDialogHandler);
+    const pmic = createNpmDevice(
+        shellParser,
+        mockDialogHandler,
+        fetchCurrentState,
+    );
+
+    // Set initial state for modules that use fetchCurrentState
+    store.dispatch(setLdos(pmic.ldoModule.map(module => module.defaults)));
+    if (pmic.chargerModule) {
+        store.dispatch(setCharger(pmic.chargerModule.defaults));
+    }
+    if (pmic.userOtpModule) {
+        store.dispatch(setUserOtp(pmic.userOtpModule.defaults));
+    }
 
     const mockOnActiveBatteryModelUpdate = jest.fn(() => {});
     const mockOnAdcSample = jest.fn(() => {});
@@ -84,6 +115,13 @@ export const setupMocksBase = (
 
     const mockOnSysRegUpdate = jest.fn((_partialUpdate: Partial<SysReg>) => {});
 
+    const mockOnUserOtpUpdate = jest.fn(
+        (_partialUpdate: Partial<UserOtp>) => {},
+    );
+    const mockOnUserOtpConfigSettingUpdate = jest.fn(
+        (_partialUpdate: UserOtpConfigSettingUpdatePayload) => {},
+    );
+
     const mockOnUsbPower = jest.fn((_partialUpdate: Partial<USBPower>) => {});
 
     const mockOnErrorLogs = jest.fn((_msg: Partial<ErrorLogs>) => {});
@@ -117,6 +155,8 @@ export const setupMocksBase = (
     pmic.onErrorLogs(mockOnErrorLogs);
     pmic.onStoredBatteryModelUpdate(mockOnStoredBatteryModelUpdate);
     pmic.onUsbPower(mockOnUsbPower);
+    pmic.onUserOtpUpdate(mockOnUserOtpUpdate);
+    pmic.onUserOtpConfigSettingUpdate(mockOnUserOtpConfigSettingUpdate);
 
     return {
         mockDialogHandler,
@@ -138,6 +178,8 @@ export const setupMocksBase = (
         mockOnLowPowerUpdate,
         mockOnResetUpdate,
         mockOnSysRegUpdate,
+        mockOnUserOtpUpdate,
+        mockOnUserOtpConfigSettingUpdate,
         mockOnLoggingEvent,
         mockOnPmicStateChange,
         mockOnReboot,
@@ -191,8 +233,9 @@ export const helpers = {
 
 export const setupMocksWithShellParser = (
     createNpmDevice: (
-        shellParser: ShellParser | undefined,
-        dialogHandler: ((dialog: PmicDialog) => void) | null,
+        shellParser: ModuleParams['shellParser'],
+        dialogHandler: ModuleParams['dialogHandler'],
+        fetchCurrentState: ModuleParams['fetchCurrentState'],
     ) => BaseNpmDevice,
 ) => {
     const mockOnPausedChange = jest.fn(

@@ -5,7 +5,7 @@
  */
 
 import { setupMocksWithShellParser } from '../tests/helpers';
-import { ITermValues } from './types';
+import { iTermLvlKeys } from './types';
 
 describe('PMIC 1012 - Command callbacks', () => {
     const { eventHandlers, mockOnChargerUpdate } = setupMocksWithShellParser();
@@ -72,16 +72,16 @@ describe('PMIC 1012 - Command callbacks', () => {
     );
 
     test.each(
-        ITermValues.flatMap(v => [
+        iTermLvlKeys.flatMap(v => [
             { append: 'get', v },
-            { append: `set ${v}%`, v },
+            { append: `set ${v}`, v },
         ]),
     )('npm1012 charger current termination %p', ({ append, v }) => {
         const command = `npm1012 charger current termination ${append}`;
         const callback =
             eventHandlers.mockRegisterCommandCallbackHandler(command);
 
-        callback?.onSuccess(`Value: ${v}%`, command);
+        callback?.onSuccess(`Value: ${v}`, command);
 
         expect(mockOnChargerUpdate).toBeCalledTimes(1);
         expect(mockOnChargerUpdate).nthCalledWith(1, { iTerm: v });

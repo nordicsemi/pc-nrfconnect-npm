@@ -14,6 +14,7 @@ import {
     getWaitingForDeviceTimeout,
 } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
+import { type Buck, type Ldo } from '../../../features/pmicControl/npm/types';
 import {
     getBucks,
     getCharger,
@@ -66,21 +67,63 @@ export default ({ isVisible }: { isVisible: boolean }) => {
                         }
                         variant="primary"
                         onClick={async () => {
-                            bucks.forEach((buck, index) => {
-                                if (buck.enabledWhenProfiling !== undefined) {
-                                    npmDevice?.buckModule[index].set.enabled(
-                                        buck.enabledWhenProfiling,
-                                    );
+                            const setBuckEnabled = () => {
+                                if (!npmDevice) {
+                                    return;
                                 }
-                            });
+                                return new Promise<void>((resolve, reject) => {
+                                    const promises = bucks
+                                        .filter(
+                                            (
+                                                buck,
+                                            ): buck is Buck & {
+                                                enabledWhenProfiling: boolean;
+                                            } =>
+                                                buck.enabledWhenProfiling !==
+                                                undefined,
+                                        )
+                                        .map((buck, index) =>
+                                            npmDevice.buckModule[
+                                                index
+                                            ].set.enabled(
+                                                buck.enabledWhenProfiling,
+                                            ),
+                                        );
+                                    Promise.all(promises)
+                                        .then(() => resolve())
+                                        .catch(reject);
+                                });
+                            };
+                            await setBuckEnabled();
 
-                            ldos.forEach((ldo, index) => {
-                                if (ldo.enabledWhenProfiling !== undefined) {
-                                    npmDevice?.ldoModule[index].set.enabled(
-                                        ldo.enabledWhenProfiling,
-                                    );
+                            const setLdoEnabled = () => {
+                                if (!npmDevice) {
+                                    return;
                                 }
-                            });
+                                return new Promise<void>((resolve, reject) => {
+                                    const promises = ldos
+                                        .filter(
+                                            (
+                                                ldo,
+                                            ): ldo is Ldo & {
+                                                enabledWhenProfiling: boolean;
+                                            } =>
+                                                ldo.enabledWhenProfiling !==
+                                                undefined,
+                                        )
+                                        .map((ldo, index) =>
+                                            npmDevice.ldoModule[
+                                                index
+                                            ].set.enabled(
+                                                ldo.enabledWhenProfiling,
+                                            ),
+                                        );
+                                    Promise.all(promises)
+                                        .then(() => resolve())
+                                        .catch(reject);
+                                });
+                            };
+                            await setLdoEnabled();
 
                             await npmDevice?.fuelGaugeModule?.set.enabled(
                                 false,

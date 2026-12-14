@@ -22,6 +22,7 @@ import { Terminal } from '@xterm/headless';
 import semver from 'semver';
 
 import { type RootState } from '../../../appReducer';
+import { type PmicControlState } from '../pmicControlSlice';
 import { minimumHWVersion as minimumHWVersionNpm2100 } from './npm2100/pmic2100Device';
 import { getNpmDevice } from './npmFactory';
 import {
@@ -42,6 +43,20 @@ type NpmFirmware = {
     description: string;
     hex: string;
 };
+
+const npm1012EKUnsupportedMessage = (
+    <p>
+        You have connected an nPM1012 EK v1.0.0, which is no longer supported by
+        the latest FW.{' '}
+        <ExternalLink
+            href="https://www.nordicsemi.com/About-us/Contact-Us"
+            label="Contact Nordic"
+        />{' '}
+        if you want to receive a new kit. Alternatively, you can try to rollback
+        PowerUP to v2.2.8, which is the latest version supported by the v1.0.0
+        EK.
+    </p>
+);
 
 const npm1300EngineeringCMessage = (
     <>
@@ -103,7 +118,10 @@ const npm2100TooOldMessage = (reject: (error: Error) => void): PmicDialog => ({
     },
 });
 
-const getNpmDeviceObject = async (comName: string) => {
+const getNpmDeviceObject = async (
+    comName: string,
+    fetchCurrentState: () => PmicControlState,
+) => {
     const port = await createSerialPort(
         {
             path: comName,
@@ -132,7 +150,11 @@ const getNpmDeviceObject = async (comName: string) => {
 
     try {
         return {
-            npmDevice: await getNpmDevice(shellParserO, null),
+            npmDevice: await getNpmDevice(
+                shellParserO,
+                null,
+                fetchCurrentState,
+            ),
             dispose: async () => {
                 shellParserO.unregister();
                 await port.close();
@@ -145,7 +167,10 @@ const getNpmDeviceObject = async (comName: string) => {
     }
 };
 
-export const npm1012DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
+export const npm1012DeviceSetup = (
+    firmware: NpmFirmware,
+    fetchCurrentState: () => PmicControlState,
+): DeviceSetup => ({
     supportsProgrammingMode: (device: Device) =>
         device.traits.mcuBoot === true &&
         device.traits.serialPorts === true &&
@@ -208,7 +233,7 @@ export const npm1012DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
                 validFirmware: boolean;
             }>
         > =>
-        async () => {
+        async dispatch => {
             if (!(device.serialPorts && device.serialPorts[0].comName)) {
                 throw new Error('Device does not have a serial port');
             }
@@ -222,6 +247,7 @@ export const npm1012DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
 
             const { npmDevice, dispose } = await getNpmDeviceObject(
                 device.serialPorts[0].comName,
+                fetchCurrentState,
             );
 
             try {
@@ -232,7 +258,29 @@ export const npm1012DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
                     validFirmware: result.supported,
                 });
 
+                const version = await npmDevice.getPmicVersion();
+
                 await dispose();
+
+                if (version < 2.0) {
+                    return new Promise<{
+                        device: Device;
+                        validFirmware: boolean;
+                    }>((_resolve, reject) => {
+                        const dialog: PmicDialog = {
+                            type: 'alert',
+                            message: npm1012EKUnsupportedMessage,
+                            confirmLabel: 'Ok',
+                            title: 'Important',
+                            onConfirm: () =>
+                                reject(
+                                    new Error('Device version not supported'),
+                                ),
+                        };
+
+                        dispatch(dialogHandler(dialog));
+                    });
+                }
 
                 return action();
             } catch (e) {
@@ -246,7 +294,10 @@ export const npm1012DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
         }),
 });
 
-export const npm1300DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
+export const npm1300DeviceSetup = (
+    firmware: NpmFirmware,
+    fetchCurrentState: () => PmicControlState,
+): DeviceSetup => ({
     supportsProgrammingMode: (device: Device) =>
         device.traits.mcuBoot === true &&
         device.traits.serialPorts === true &&
@@ -323,6 +374,7 @@ export const npm1300DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
 
             const { npmDevice, dispose } = await getNpmDeviceObject(
                 device.serialPorts[0].comName,
+                fetchCurrentState,
             );
 
             try {
@@ -382,7 +434,10 @@ export const npm1300DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
         }),
 });
 
-export const npm1304DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
+export const npm1304DeviceSetup = (
+    firmware: NpmFirmware,
+    fetchCurrentState: () => PmicControlState,
+): DeviceSetup => ({
     supportsProgrammingMode: (device: Device) =>
         device.traits.mcuBoot === true &&
         device.traits.serialPorts === true &&
@@ -459,6 +514,7 @@ export const npm1304DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
 
             const { npmDevice, dispose } = await getNpmDeviceObject(
                 device.serialPorts[0].comName,
+                fetchCurrentState,
             );
 
             try {
@@ -536,7 +592,10 @@ export const npm1304DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
         }),
 });
 
-export const npm2100DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
+export const npm2100DeviceSetup = (
+    firmware: NpmFirmware,
+    fetchCurrentState: () => PmicControlState,
+): DeviceSetup => ({
     supportsProgrammingMode: (device: Device) =>
         device.traits.mcuBoot === true &&
         device.traits.serialPorts === true &&
@@ -576,6 +635,7 @@ export const npm2100DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
                                 const { npmDevice, dispose } =
                                     await getNpmDeviceObject(
                                         dev.serialPorts[0].comName,
+                                        fetchCurrentState,
                                     );
 
                                 const hwVersion =
@@ -660,6 +720,7 @@ export const npm2100DeviceSetup = (firmware: NpmFirmware): DeviceSetup => ({
 
             const { npmDevice, dispose } = await getNpmDeviceObject(
                 device.serialPorts[0].comName,
+                fetchCurrentState,
             );
 
             try {

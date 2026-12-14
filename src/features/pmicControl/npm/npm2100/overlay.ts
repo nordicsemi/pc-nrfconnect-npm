@@ -201,11 +201,11 @@ const generateLDOSW = (
                 }
                 ${
                     ldo.overcurrentProtection &&
-                    ldo.softStartCurrentLDOMode !== undefined &&
+                    ldo.softStartCurrentLdoMode !== undefined &&
                     ldo.softStartCurrentLoadSwitchMode !== undefined
                         ? `regulator-init-microamp = <${milliToMicro(
                               ldo.mode === 'LDO'
-                                  ? ldo.softStartCurrentLDOMode
+                                  ? ldo.softStartCurrentLdoMode
                                   : ldo.softStartCurrentLoadSwitchMode,
                           )}>;`
                         : ''

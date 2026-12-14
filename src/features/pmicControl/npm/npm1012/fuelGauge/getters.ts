@@ -14,16 +14,14 @@ export class FuelGaugeGet {
     ) {}
 
     all() {
-        this.activeBatteryModel();
         this.enabled();
         this.storedBatteryModel();
-    }
+        this.activeBatteryModel();
 
-    batteryHealthAll() {
         this.batteryHealthEnabled();
+        this.ratedMinBatteryCapacity();
         this.batteryReplacementDetection();
         this.quickConvergenceMode();
-        this.ratedMinBatteryCapacity();
     }
 
     activeBatteryModel() {

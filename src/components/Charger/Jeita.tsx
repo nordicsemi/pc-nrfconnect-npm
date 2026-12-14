@@ -429,6 +429,7 @@ const Default = ({
         internalVTermr === undefined ||
         charger.ntcBeta === undefined ||
         charger.ntcThermistor === undefined ||
+        chargerModule.ranges.nTCBeta === undefined ||
         chargerModule.ranges.vTermR === undefined
     ) {
         return null;
@@ -537,6 +538,19 @@ const AdvancedChargingProfile = ({
     const [internalVTermWarm, setInternalVTermWarm] = useState(
         charger.vTermWarm,
     );
+
+    // NumberInputSliderWithUnit do not use charger.<prop> as value as we send only at on change complete
+    useEffect(() => {
+        setInternalIChgCool(charger.iChgCool);
+        setInternalIChgWarm(charger.iChgWarm);
+        setInternalVTermCool(charger.vTermCool);
+        setInternalVTermWarm(charger.vTermWarm);
+    }, [
+        charger.iChgCool,
+        charger.iChgWarm,
+        charger.vTermCool,
+        charger.vTermWarm,
+    ]);
 
     if (
         internalEnableAdvancedChargingProfile === undefined ||

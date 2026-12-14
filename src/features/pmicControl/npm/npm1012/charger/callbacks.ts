@@ -4,11 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type ShellParser } from '@nordicsemiconductor/pc-nrfconnect-shared';
-
 import {
     noop,
-    type NpmEventEmitter,
     onOffRegex,
     parseColonBasedAnswer,
     parseLogData,
@@ -20,21 +17,28 @@ import {
 import {
     type Charger,
     type LowPowerConfig,
+    type ModuleParams,
     type PmicChargingState,
 } from '../../types';
 import { advancedChargingProfileOnUpdate } from './helpers';
+import {
+    iTermLvlKeys,
+    iTrickleLvlKeys,
+    vBatLowLvlKeys,
+    vTrickleLvlKeys,
+} from './types';
 
 export default (
-    shellParser: ShellParser | undefined,
-    eventEmitter: NpmEventEmitter,
+    eventEmitter: ModuleParams['eventEmitter'],
+    shellParser: ModuleParams['shellParser'],
 ) => {
     if (shellParser === undefined) {
         return [];
     }
 
-    const callbacks = [];
+    const cleanupCallbacks = [];
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.onShellLoggingEvent(logEvent => {
             parseLogData(logEvent, loggingEvent => {
                 if (loggingEvent.module !== 'module_pmic_charger') {
@@ -81,76 +85,11 @@ export default (
         }),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage termination', true),
+            'npm1012 charger state get',
             res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTerm: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger current charge', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChg: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger recharge', true, undefined, onOffRegex),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableRecharging: parseOnOff(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex(
-                'npm1012 charger lowbat_charging',
-                true,
-                undefined,
-                onOffRegex,
-            ),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableVBatLow: parseOnOff(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger enable', true, undefined, onOffRegex),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enabled: parseOnOff(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger state get', false, undefined, '(\\w+)'),
-            res => {
-                const messageParts = parseColonBasedAnswer(res).split(',');
+                const messageParts = parseColonBasedAnswer(res)?.split(',');
 
                 const chargingState: PmicChargingState = {
                     batteryFull: false,
@@ -163,7 +102,7 @@ export default (
                 };
 
                 // TODO: Incomplete: add parsing for all possible values
-                messageParts.forEach(part => {
+                messageParts?.forEach(part => {
                     switch (part) {
                         case 'Completed':
                             chargingState.batteryFull = true;
@@ -186,140 +125,7 @@ export default (
         ),
     );
 
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage trickle', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTrickleFast: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger current termination', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iTerm: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger dietemp reduce', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tChgReduce: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger dietemp resume', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tChgResume: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex(
-                'npm1012 charger dietemp status',
-                true,
-                undefined,
-                '(\\w+)',
-            ),
-            () => {}, // TODO: Update
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger ntc cold', true, undefined, '-?[0-9]+'),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tCold: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger ntc cool', true, undefined, '-?[0-9]+'),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tCool: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger ntc warm', true, undefined, '-?[0-9]+'),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tWarm: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger ntc hot', true, undefined, '-?[0-9]+'),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    tHot: parseToNumber(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger current trickle', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iTrickle: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage weak', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vWeak: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 charger jeita_charging',
@@ -338,89 +144,27 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            toRegex(
-                'npm1012 charger ntc monitoring',
-                true,
-                undefined,
-                onOffRegex,
-            ),
+            'npm1012 charger dietemp status (get|set)',
+            noop, // TODO: Update
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger enable', true, undefined, onOffRegex),
             res => {
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableNtcMonitoring: parseOnOff(res),
+                    enabled: parseOnOff(res),
                 });
             },
             noop,
         ),
     );
 
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex(
-                'npm1012 charger weakbat_charging',
-                true,
-                undefined,
-                onOffRegex,
-            ),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    enableWeakBatteryCharging: parseOnOff(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger current charge_cool', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChgCool: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger current charge_warm', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    iChgWarm: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage termination_cool', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTermCool: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
-        shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage termination_warm', true),
-            res => {
-                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vTermWarm: parseToFloat(res),
-                });
-            },
-            noop,
-        ),
-    );
-
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex(
                 'npm1012 charger discharge_limit',
@@ -438,7 +182,7 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 charger throttling', true, undefined, onOffRegex),
             res => {
@@ -450,7 +194,145 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger ntc monitoring',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    enableNtcMonitoring: parseOnOff(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger recharge', true, undefined, onOffRegex),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    enableRecharging: parseOnOff(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger weakbat_charging',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    enableWeakBatteryCharging: parseOnOff(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger lowbat_charging',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    enableVBatLow: parseOnOff(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger current charge', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iChg: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger current charge_cool', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iChgCool: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger current isetdouble',
+                true,
+                undefined,
+                onOffRegex,
+            ),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iChgDouble: parseOnOff(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger current charge_warm', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iChgWarm: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger current termination',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const iTerm = iTermLvlKeys.find(v => v.toLowerCase() === res);
+                if (iTerm === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iTerm,
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 charger current throttle', true, undefined),
             res => {
@@ -462,7 +344,103 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger current trickle',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const iTrickle = iTrickleLvlKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (iTrickle === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    iTrickle,
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger dietemp reduce', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tChgReduce: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger dietemp resume', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tChgResume: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger ntc cold', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tCold: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger ntc cool', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tCool: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger ntc hot', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tHot: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger ntc warm', true, undefined, '-?[0-9]+'),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    tWarm: parseToNumber(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 charger timeout charging', true, undefined),
             res => {
@@ -474,7 +452,7 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 charger timeout trickle', true, undefined),
             res => {
@@ -486,7 +464,67 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex(
+                'npm1012 charger voltage batlow',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseColonBasedAnswer(msg)?.toLowerCase();
+                const vBatLow = vBatLowLvlKeys.find(
+                    v => v.toLowerCase() === res,
+                );
+                if (vBatLow === undefined) {
+                    return;
+                }
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    vBatLow,
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger voltage termination', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    vTerm: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger voltage termination_cool', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    vTermCool: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger voltage termination_warm', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    vTermWarm: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
             toRegex('npm1012 charger voltage throttle', true, undefined),
             res => {
@@ -498,17 +536,39 @@ export default (
         ),
     );
 
-    callbacks.push(
+    cleanupCallbacks.push(
         shellParser.registerCommandCallback(
-            toRegex('npm1012 charger voltage batlow', true, undefined),
-            res => {
+            toRegex(
+                'npm1012 charger voltage trickle',
+                true,
+                undefined,
+                '(\\w+)',
+            ),
+            msg => {
+                const res = parseToFloat(msg);
+                const vTrickleFast = vTrickleLvlKeys.find(v => v === res);
+                if (vTrickleFast === undefined) {
+                    return;
+                }
                 eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
-                    vBatLow: parseToFloat(res),
+                    vTrickleFast,
                 });
             },
             noop,
         ),
     );
 
-    return callbacks;
+    cleanupCallbacks.push(
+        shellParser.registerCommandCallback(
+            toRegex('npm1012 charger voltage weak', true),
+            res => {
+                eventEmitter.emitPartialEvent<Charger>('onChargerUpdate', {
+                    vWeak: parseToFloat(res),
+                });
+            },
+            noop,
+        ),
+    );
+
+    return cleanupCallbacks;
 };

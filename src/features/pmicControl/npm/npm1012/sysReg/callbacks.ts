@@ -75,8 +75,8 @@ export default (
                     vBusPresent: false,
                 };
 
-                const messageParts = parseColonBasedAnswer(res).split(',');
-                messageParts.forEach(part => {
+                const messageParts = parseColonBasedAnswer(res)?.split(',');
+                messageParts?.forEach(part => {
                     switch (part) {
                         case 'Good':
                             sysReg.vBusGood = true;
