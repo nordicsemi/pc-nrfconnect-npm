@@ -18,11 +18,15 @@ import { closeDevice, openDevice } from '../actions/deviceActions';
 import { type RootState } from '../appReducer';
 import {
     npm1012DeviceSetup,
+    npm1210DeviceSetup,
+    npm1212DeviceSetup,
     npm1300DeviceSetup,
     npm1304DeviceSetup,
     npm2100DeviceSetup,
 } from '../features/pmicControl/npm/deviceSetups';
 import { npm1012FWVersion } from '../features/pmicControl/npm/npm1012/pmic1012Device';
+import { npm1210FWVersion } from '../features/pmicControl/npm/npm1210/pmic1210Device';
+import { npm1212FWVersion } from '../features/pmicControl/npm/npm1212/pmic1212Device';
 import Npm1300, {
     npm1300FWVersion,
 } from '../features/pmicControl/npm/npm1300/pmic1300Device';
@@ -36,6 +40,10 @@ import {
     dialogHandler,
     isNpm1012SerialApplicationMode,
     isNpm1012SerialRecoverMode,
+    isNpm1210SerialApplicationMode,
+    isNpm1210SerialRecoverMode,
+    isNpm1212SerialApplicationMode,
+    isNpm1212SerialRecoverMode,
     isNpm1300SerialApplicationMode,
     isNpm1300SerialRecoverMode,
     isNpm1304SerialApplicationMode,
@@ -73,6 +81,32 @@ const deviceSetupConfig = (
                     path.join(
                         'fw',
                         `app_signed_nPM1012_${npm1012FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
+        npm1210DeviceSetup(
+            {
+                key: 'nPM1210',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM1210_${npm1210FWVersion}.hex`,
+                    ),
+                ),
+            },
+            fetchCurrentState,
+        ),
+        npm1212DeviceSetup(
+            {
+                key: 'nPM1212',
+                description: '',
+                hex: getAppFile(
+                    path.join(
+                        'fw',
+                        `app_signed_nPM1212_${npm1212FWVersion}.hex`,
                     ),
                 ),
             },
@@ -160,6 +194,10 @@ export default () => {
             deviceFilter={device =>
                 isNpm1012SerialApplicationMode(device) ||
                 isNpm1012SerialRecoverMode(device) ||
+                isNpm1210SerialApplicationMode(device) ||
+                isNpm1210SerialRecoverMode(device) ||
+                isNpm1212SerialApplicationMode(device) ||
+                isNpm1212SerialRecoverMode(device) ||
                 isNpm1300SerialRecoverMode(device) ||
                 isNpm1300SerialApplicationMode(device) ||
                 isNpm1304SerialRecoverMode(device) ||

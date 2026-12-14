@@ -1,3 +1,9 @@
+## 2.2.9 - 2026-12-14
+
+### Added
+
+- Re-initialize Fuel Gauge button to the Fuel Gauge card.
+
 ## 2.2.8 - 2026-10-02
 
 ### Changed

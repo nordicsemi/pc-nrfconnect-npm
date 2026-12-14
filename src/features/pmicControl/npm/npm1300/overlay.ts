@@ -96,7 +96,7 @@ const generateCharger = (
         ${charger.vTermR !== undefined ? `term-warm-microvolt = <${toMicro(charger.vTermR)}>;` : ''}
 		current-microamp = <${toMicro(charger.iChg / 1000)}>;
 		${
-            charger.iBatLim !== undefined
+            typeof charger.iBatLim === 'number'
                 ? `dischg-limit-microamp = <${toMicro(charger.iBatLim / 1000)}>;`
                 : ''
         }
@@ -292,15 +292,19 @@ export default (npmConfig: NpmExportLatest, npmDevice: Npm1300 | Npm1304) => `/*
                     )
                     .join('\n\n')
             }
-			${npmConfig.ldos
-                .map((ldos, index) =>
-                    generateLDO(
-                        ldos,
-                        npmDevice.ldoModule[index],
-                        npmDevice.deviceType,
-                    ),
-                )
-                .join('\n\n')}
+			${
+                npmConfig.ldos
+                    ? npmConfig.ldos
+                          .map((ldos, index) =>
+                              generateLDO(
+                                  ldos,
+                                  npmDevice.ldoModule[index],
+                                  npmDevice.deviceType,
+                              ),
+                          )
+                          .join('\n\n')
+                    : ''
+            }
 	   };
 
 		${generateCharger(
