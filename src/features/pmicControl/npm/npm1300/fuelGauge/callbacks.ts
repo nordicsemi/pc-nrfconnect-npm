@@ -68,9 +68,16 @@ export default (
                         'onActiveBatteryModelUpdate',
                         parseBatteryModel(res),
                     );
-                    if (cmd.includes('fuel_gauge model set')) {
+
+                    // TODO: Remove timeout after FW fix
+                    setTimeout(() => {
+                        if (cmd.includes('fuel_gauge model get')) {
+                            get.batteryHealthEnabled();
+                            get.batteryReplacementDetection();
+                            get.quickConvergenceMode();
+                        }
                         get.ratedMinBatteryCapacity();
-                    }
+                    }, 2000);
                 },
                 noop,
             ),
@@ -82,7 +89,6 @@ export default (
                 () => {
                     get.storedBatteryModel();
                     get.activeBatteryModel();
-                    get.ratedMinBatteryCapacity();
                 },
                 noop,
             ),
