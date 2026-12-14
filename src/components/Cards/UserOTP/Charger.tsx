@@ -748,6 +748,45 @@ export default ({
                     }
                 />
             </div>
+
+            <div className="tw-flex tw-w-full tw-flex-row tw-gap-4">
+                <div className="tw-w-full">
+                    <Dropdown
+                        disabled={disabled || userOtp.updateInProgress}
+                        items={module.values.configChargerSoftstartCurrent}
+                        label="Softstart Current"
+                        onSelect={item =>
+                            module.set.configValue({
+                                key: 'chargerSoftstartCurrent',
+                                value: item.value,
+                            })
+                        }
+                        selectedItem={
+                            module.values.configChargerSoftstartCurrent.find(
+                                item =>
+                                    item.value ===
+                                    userOtp.settings.chargerSoftstartCurrent
+                                        ?.value,
+                            ) ?? module.values.configChargerSoftstartCurrent[0]
+                        }
+                    />
+                </div>
+                <Toggle
+                    disabled={
+                        disabled ||
+                        userOtp.updateInProgress ||
+                        userOtp.otpLocked ||
+                        userOtp.settings.chargerSoftstartCurrent.lock
+                    }
+                    isToggled={userOtp.settings.chargerSoftstartCurrent.program}
+                    onToggle={value =>
+                        module.set.configProgram({
+                            key: 'chargerSoftstartCurrent',
+                            value,
+                        })
+                    }
+                />
+            </div>
         </Card>
     );
 };
